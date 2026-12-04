@@ -45,6 +45,7 @@ oss unlink short            # 删除软链接，.refs/ 空了会一并删除
 ### 维护
 
 ```bash
+oss list [分类] [--tag x]   # 列出已登记的仓库，别名 oss ls
 oss update repo             # git pull --ff-only，回写同步 commit 与日期
 oss update --all
 oss move repo agent_core    # 换分类，并修复 ~/xm26 下所有指向它的软链接
@@ -57,11 +58,11 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 
 ## 索引
 
-共 0 个仓库。
+共 1 个仓库。
 
 | 分类 | 数量 | 说明 |
 |---|---|---|
-| [personal_agent](#personal_agent) | 0 | 有身份、记忆、陪伴属性的个人 Agent |
+| [personal_agent](#personal_agent) | 1 | 有身份、记忆、陪伴属性的个人 Agent |
 | [agent_core](#agent_core) | 0 | Agent 框架、运行时、SDK、编码 Agent |
 | [memory](#memory) | 0 | 记忆系统、RAG、上下文管理 |
 | [database](#database) | 0 | 数据库、向量库、存储 |
@@ -73,7 +74,9 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 
 有身份、记忆、陪伴属性的个人 Agent
 
-_暂无_
+| 仓库 | 简介 | 标签 | 同步 |
+|---|---|---|---|
+| [linger](https://github.com/simplexai-labs/linger) |  |  | 2026-12-04 `37f89f67` |
 
 ### agent_core
 
