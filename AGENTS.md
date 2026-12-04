@@ -46,7 +46,11 @@
 
 ## Git
 
-外层仓库只跟踪 `.gitignore`、`AGENTS.md`、`README.md`、`repos.json`、`bin/`，所有分类目录都被忽略。换机器时：
+外层仓库只跟踪 `.gitignore`、`AGENTS.md`、`README.md`、`repos.json`、`bin/`，所有分类目录都被忽略。
+
+`oss add`、`update`、`move`、`restore`、`index` 执行后会自动提交 `repos.json` 和 `README.md`（`git commit -- <这两个文件>`，不影响其他已暂存或未暂存的改动），加 `--no-commit` 跳过。改 `bin/oss`、`AGENTS.md` 仍需手动提交。
+
+换机器时：
 
 ```bash
 git clone <本仓库> ~/xm26/000_oss

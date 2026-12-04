@@ -11,13 +11,15 @@ import sys
 from datetime import date
 from pathlib import Path
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 
 OSS_HOME = Path(os.environ.get("OSS_HOME") or Path(__file__).resolve().parent.parent).expanduser().resolve()
 SCAN_ROOT = Path(os.environ.get("OSS_SCAN_ROOT") or OSS_HOME.parent).expanduser().resolve()
 DB_PATH = OSS_HOME / "repos.json"
 README_PATH = OSS_HOME / "README.md"
 REFS = ".refs"
+AUTO_COMMIT = True
+PENDING_COMMIT = None
 SKIP_DIRS = {
     ".git", "node_modules", ".venv", "venv", "site-packages", "__pycache__", ".next", ".turbo", ".cache",
     ".pnpm-store", "target", "build", "dist", "DerivedData", "Pods", ".gradle",
@@ -51,12 +53,30 @@ def load():
     return json.loads(DB_PATH.read_text(encoding="utf-8"))
 
 
-def save(db):
+def save(db, msg):
     db["repos"].sort(key=lambda r: (r["category"], r["name"].lower()))
     tmp = DB_PATH.with_name(DB_PATH.name + ".tmp")
     tmp.write_text(json.dumps(db, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     os.replace(tmp, DB_PATH)
     README_PATH.write_text(render_readme(db), encoding="utf-8")
+    global PENDING_COMMIT
+    PENDING_COMMIT = msg
+
+
+def autocommit(msg):
+    """只提交 repos.json 和 README.md，不带上工作区里的其他改动。"""
+    if not msg or not AUTO_COMMIT or not (OSS_HOME / ".git").exists():
+        return
+    files = [DB_PATH.name, README_PATH.name]
+    if not git(OSS_HOME, "status", "--porcelain", "--", *files, check=False):
+        return
+    r = subprocess.run(
+        ["git", "-C", str(OSS_HOME), "commit", "-q", "-m", msg, "--", *files], capture_output=True, text=True
+    )
+    if r.returncode != 0:
+        print(f"⚠ 自动提交失败：{(r.stderr or r.stdout).strip()}", file=sys.stderr)
+    else:
+        print(f"已提交到本地 git：{msg}")
 
 
 def repo_path(r):
@@ -179,6 +199,7 @@ README_GUIDE = """\
 
 - 每个开源仓库只克隆一份，所有项目共享，所以参考仓库**只读**，不要通过软链接修改代码。
 - 每个仓库只放在一个主分类下，其他归属写进标签。
+- `add`、`update`、`move`、`restore`、`index` 执行后会自动把 `repos.json` 和 `README.md` 提交到本地 git（只提交这两个文件，不带上其他改动）；加 `--no-commit` 可跳过。
 
 ## 安装
 
@@ -360,7 +381,7 @@ def cmd_add(a):
         "synced_at": today(),
     }
     db["repos"].append(r)
-    save(db)
+    save(db, f"添加 {a.category}/{name}")
     print(f"已添加 {a.category}/{name} @ {r['synced_commit']}")
 
 
@@ -433,7 +454,7 @@ def cmd_update(a):
         old, new = r.get("synced_commit"), git(path, "rev-parse", "--short", "HEAD")
         r["synced_commit"], r["synced_at"] = new, today()
         print(f"✓ {label}：" + ("已是最新" if old == new else f"{old} -> {new}"))
-    save(db)
+    save(db, "更新全部仓库" if a.all else f"更新 {targets[0]['name']}")
     return 1 if failed else 0
 
 
@@ -453,7 +474,7 @@ def cmd_move(a):
     dst.parent.mkdir(exist_ok=True)
     src.rename(dst)
     old_cat, r["category"] = r["category"], a.category
-    save(db)
+    save(db, f"移动 {r['name']}：{old_cat} -> {a.category}")
     for link, t in links:
         link.unlink()
         os.symlink(str(dst) + t[len(s):], link)
@@ -519,7 +540,7 @@ def cmd_list(a):
 
 
 def cmd_index(a):
-    save(load())
+    save(load(), "重新生成 README")
     print(f"已生成 {README_PATH}")
 
 
@@ -580,7 +601,7 @@ def cmd_restore(a):
             print(f"✗ {r['category']}/{r['name']} 克隆失败")
             failed += 1
     if cloned:
-        save(db)
+        save(db, f"重建 {cloned} 个仓库")
     print(f"重建 {cloned} 个仓库" + (f"，失败 {failed} 个" if failed else ""))
     return 1 if failed else 0
 
@@ -589,8 +610,10 @@ def build_parser():
     p = argparse.ArgumentParser(prog="oss", description=f"管理开源参考仓库库（只读）：{OSS_HOME}")
     p.add_argument("-V", "--version", action="version", version=f"oss {__version__}")
     sub = p.add_subparsers(dest="cmd", metavar="<命令>")
+    nc = argparse.ArgumentParser(add_help=False)
+    nc.add_argument("--no-commit", action="store_true", help="不自动提交 repos.json 和 README.md 到本地 git")
 
-    s = sub.add_parser("add", help="克隆仓库并登记到索引")
+    s = sub.add_parser("add", parents=[nc], help="克隆仓库并登记到索引")
     s.add_argument("url", help="GitHub URL 或 owner/repo")
     s.add_argument("category", help="主分类")
     s.add_argument("--name", help="目录名，默认用仓库名，撞名时自动改为 仓库名__作者")
@@ -608,12 +631,12 @@ def build_parser():
     s.add_argument("name", help="软链接名或仓库名")
     s.set_defaults(func=cmd_unlink)
 
-    s = sub.add_parser("update", help="git pull --ff-only 并回写同步信息")
+    s = sub.add_parser("update", parents=[nc], help="git pull --ff-only 并回写同步信息")
     s.add_argument("repo", nargs="?")
     s.add_argument("--all", action="store_true", help="更新全部仓库")
     s.set_defaults(func=cmd_update)
 
-    s = sub.add_parser("move", help="移动到新分类，并修复所有指向它的软链接")
+    s = sub.add_parser("move", parents=[nc], help="移动到新分类，并修复所有指向它的软链接")
     s.add_argument("repo")
     s.add_argument("category")
     s.set_defaults(func=cmd_move)
@@ -627,28 +650,32 @@ def build_parser():
     s.add_argument("--tag", help="按标签筛选")
     s.set_defaults(func=cmd_list)
 
-    s = sub.add_parser("index", help="根据 repos.json 重新生成 README.md")
+    s = sub.add_parser("index", parents=[nc], help="根据 repos.json 重新生成 README.md")
     s.set_defaults(func=cmd_index)
 
     s = sub.add_parser("doctor", help="检查失效链接、本地改动、索引与磁盘是否一致")
     s.set_defaults(func=cmd_doctor)
 
-    s = sub.add_parser("restore", help="按 repos.json 克隆所有缺失的仓库")
+    s = sub.add_parser("restore", parents=[nc], help="按 repos.json 克隆所有缺失的仓库")
     s.set_defaults(func=cmd_restore)
     return p
 
 
 def main(argv=None):
+    global AUTO_COMMIT
     p = build_parser()
     a = p.parse_args(argv)
     if not a.cmd:
         p.print_help()
         return 0
+    AUTO_COMMIT = not getattr(a, "no_commit", False)
     try:
         return a.func(a) or 0
     except OssError as e:
         print(f"oss: {e}", file=sys.stderr)
         return 1
+    finally:
+        autocommit(PENDING_COMMIT)
 
 
 if __name__ == "__main__":
