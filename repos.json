@@ -29,6 +29,16 @@
       "clone": "blob:none",
       "synced_commit": "37f89f67",
       "synced_at": "2026-12-04"
+    },
+    {
+      "name": "mattpocock-skills",
+      "url": "https://github.com/mattpocock/skills.git",
+      "category": "skills",
+      "tags": [],
+      "description": "",
+      "clone": "blob:none",
+      "synced_commit": "e4d08bb",
+      "synced_at": "2026-12-04"
     }
   ]
 }
