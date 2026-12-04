@@ -1,0 +1,490 @@
+#!/usr/bin/env python3
+"""oss: 管理 ~/xm26/000_oss 开源参考仓库库。约定见 000_oss/AGENTS.md，仅依赖 Python 标准库。"""
+
+import argparse
+import difflib
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path
+
+OSS_HOME = Path(os.environ.get("OSS_HOME") or Path(__file__).resolve().parent.parent).expanduser().resolve()
+SCAN_ROOT = Path(os.environ.get("OSS_SCAN_ROOT") or OSS_HOME.parent).expanduser().resolve()
+DB_PATH = OSS_HOME / "repos.json"
+README_PATH = OSS_HOME / "README.md"
+REFS = ".refs"
+SKIP_DIRS = {
+    ".git", "node_modules", ".venv", "venv", "site-packages", "__pycache__", ".next", ".turbo", ".cache",
+    ".pnpm-store", "target", "build", "dist", "DerivedData", "Pods", ".gradle",
+}
+
+
+class OssError(Exception):
+    pass
+
+
+def die(msg):
+    raise OssError(msg)
+
+
+def today():
+    return date.today().isoformat()
+
+
+def git(cwd, *args, check=True):
+    r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True)
+    if r.returncode != 0:
+        if check:
+            die(f"git {' '.join(args)} 失败：{(r.stderr or r.stdout).strip()}")
+        return ""
+    return r.stdout.strip()
+
+
+def load():
+    if not DB_PATH.exists():
+        die(f"找不到 {DB_PATH}")
+    return json.loads(DB_PATH.read_text(encoding="utf-8"))
+
+
+def save(db):
+    db["repos"].sort(key=lambda r: (r["category"], r["name"].lower()))
+    tmp = DB_PATH.with_name(DB_PATH.name + ".tmp")
+    tmp.write_text(json.dumps(db, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, DB_PATH)
+    README_PATH.write_text(render_readme(db), encoding="utf-8")
+
+
+def repo_path(r):
+    return OSS_HOME / r["category"] / r["name"]
+
+
+def find_repo(db, name):
+    for r in db["repos"]:
+        if r["name"] == name:
+            return r
+    hint = difflib.get_close_matches(name, [r["name"] for r in db["repos"]], n=3)
+    die(f"repos.json 中没有仓库 {name}" + (f"，是不是：{', '.join(hint)}" if hint else ""))
+
+
+def match_repo(db, target):
+    for r in db["repos"]:
+        p = str(repo_path(r))
+        if target == p or target.startswith(p + os.sep):
+            return r
+    return None
+
+
+def check_category(db, cat):
+    if cat not in db["categories"]:
+        die(f"未知分类 {cat}，可选：{', '.join(db['categories'])}（新增分类请编辑 repos.json 的 categories）")
+
+
+def parse_url(url):
+    if re.fullmatch(r"[\w.-]+/[\w.-]+", url):
+        url = f"https://github.com/{url}"
+    m = re.search(r"([^/:]+)/([^/]+?)(?:\.git)?/*$", url)
+    if not m:
+        die(f"无法从 URL 解析出 作者/仓库：{url}")
+    return url, m.group(1), m.group(2)
+
+
+def norm_url(url):
+    return web_url(url).rstrip("/").lower()
+
+
+def web_url(url):
+    m = re.match(r"git@([^:]+):(.+?)(?:\.git)?$", url)
+    if m:
+        return f"https://{m.group(1)}/{m.group(2)}"
+    return url.removesuffix(".git")
+
+
+def parse_tags(s):
+    return [t.strip() for t in re.split(r"[,，]", s or "") if t.strip()]
+
+
+def clone(url, dest, mode):
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    depth = ["--depth", "1"] if mode == "shallow" else ["--filter=blob:none"]
+    return subprocess.run(["git", "clone", *depth, url, str(dest)]).returncode == 0
+
+
+def project_root():
+    cwd = Path.cwd().resolve()
+    top = git(cwd, "rev-parse", "--show-toplevel", check=False)
+    root = Path(top).resolve() if top else cwd
+    if root == OSS_HOME or OSS_HOME in root.parents:
+        die("不能在 000_oss 内部创建引用")
+    return root, bool(top)
+
+
+def ensure_gitignore(root):
+    gi = root / ".gitignore"
+    text = gi.read_text(encoding="utf-8") if gi.exists() else ""
+    if any(line.strip() in {".refs", ".refs/", "/.refs", "/.refs/"} for line in text.splitlines()):
+        return False
+    if text and not text.endswith("\n"):
+        text += "\n"
+    gi.write_text(text + ".refs/\n", encoding="utf-8")
+    return True
+
+
+def scan_links():
+    """返回 SCAN_ROOT 下所有指向 OSS_HOME 的软链接 [(链接路径, 目标绝对路径)]，包括已失效的。"""
+    home = str(OSS_HOME)
+    found = []
+    stack = [str(SCAN_ROOT)]
+    while stack:
+        d = stack.pop()
+        try:
+            entries = list(os.scandir(d))
+        except OSError:
+            continue
+        for e in entries:
+            try:
+                if e.is_symlink():
+                    t = os.path.normpath(os.path.join(d, os.readlink(e.path)))
+                    if t == home or t.startswith(home + os.sep):
+                        found.append((Path(e.path), t))
+                elif e.is_dir(follow_symlinks=False) and e.name not in SKIP_DIRS and e.path != home:
+                    stack.append(e.path)
+            except OSError:
+                continue
+    return sorted(found)
+
+
+def cell(s):
+    return str(s).replace("|", "\\|").replace("\n", " ")
+
+
+def render_readme(db):
+    cats = db["categories"]
+    groups = {c: [] for c in cats}
+    for r in db["repos"]:
+        groups.setdefault(r["category"], []).append(r)
+    out = [
+        "# 000_oss 开源参考仓库索引",
+        "",
+        "> 本文件由 `oss index` 根据 `repos.json` 自动生成，请勿手动编辑。",
+        "",
+        "只读的开源参考仓库库，约定见 [AGENTS.md](AGENTS.md)。"
+        "在项目里运行 `oss link <仓库名>`，会在项目根目录生成 `.refs/<仓库名>` 软链接。",
+        "",
+        f"共 {len(db['repos'])} 个仓库。",
+        "",
+        "| 分类 | 数量 | 说明 |",
+        "|---|---|---|",
+    ]
+    for c, items in groups.items():
+        out.append(f"| [{c}](#{c}) | {len(items)} | {cell(cats.get(c, '（未在 categories 中定义）'))} |")
+    for c, items in groups.items():
+        out += ["", f"## {c}", ""]
+        if c in cats:
+            out += [cats[c], ""]
+        if not items:
+            out.append("_暂无_")
+            continue
+        out += ["| 仓库 | 简介 | 标签 | 同步 |", "|---|---|---|---|"]
+        for r in items:
+            tags = " ".join(f"`{t}`" for t in r.get("tags", []))
+            sync = f"{r.get('synced_at', '')} `{r.get('synced_commit', '')}`"
+            if r.get("clone") == "shallow":
+                sync += " 浅克隆"
+            out.append(f"| [{r['name']}]({web_url(r['url'])}) | {cell(r.get('description', ''))} | {tags} | {sync} |")
+    return "\n".join(out) + "\n"
+
+
+def cmd_add(a):
+    db = load()
+    check_category(db, a.category)
+    url, owner, repo = parse_url(a.url)
+    for r in db["repos"]:
+        if norm_url(r["url"]) == norm_url(url):
+            die(f"该仓库已登记为 {r['category']}/{r['name']}")
+    names = {r["name"] for r in db["repos"]}
+    name = a.name or repo
+    if name in names:
+        if a.name:
+            die(f"名称 {name} 已被占用")
+        name = f"{repo}__{owner}"
+        if name in names:
+            die(f"名称 {repo} 和 {name} 都已被占用，请用 --name 指定")
+        print(f"名称 {repo} 已被占用，改用 {name}")
+    dest = OSS_HOME / a.category / name
+    if dest.exists():
+        die(f"{dest} 已存在但未登记，先运行 oss doctor 检查")
+    mode = "shallow" if a.shallow else "blob:none"
+    if not clone(url, dest, mode):
+        die("克隆失败")
+    r = {
+        "name": name,
+        "url": url,
+        "category": a.category,
+        "tags": parse_tags(a.tags),
+        "description": a.desc,
+        "clone": mode,
+        "synced_commit": git(dest, "rev-parse", "--short", "HEAD"),
+        "synced_at": today(),
+    }
+    db["repos"].append(r)
+    save(db)
+    print(f"已添加 {a.category}/{name} @ {r['synced_commit']}")
+
+
+def cmd_link(a):
+    db = load()
+    r = find_repo(db, a.repo)
+    target = repo_path(r)
+    if not target.is_dir():
+        die(f"{target} 不存在，先运行 oss restore")
+    root, is_git = project_root()
+    link = root / REFS / (a.alias or r["name"])
+    if link.is_symlink():
+        if os.readlink(link) != str(target):
+            die(f"{link} 已存在，指向 {os.readlink(link)}")
+        print(f"已存在：{link} -> {target}")
+    elif link.exists():
+        die(f"{link} 已存在且不是软链接")
+    else:
+        link.parent.mkdir(exist_ok=True)
+        os.symlink(target, link)
+        print(f"{link} -> {target}")
+    if is_git and ensure_gitignore(root):
+        print(f"已在 {root / '.gitignore'} 中加入 .refs/")
+
+
+def cmd_unlink(a):
+    root, _ = project_root()
+    refs = root / REFS
+    link = refs / a.name
+    if not link.is_symlink():
+        r = next((r for r in load()["repos"] if r["name"] == a.name), None)
+        cands = []
+        if r and refs.is_dir():
+            cands = [p for p in refs.iterdir() if p.is_symlink() and os.readlink(p) == str(repo_path(r))]
+        if not cands:
+            die(f"{link} 不存在或不是软链接")
+        link = cands[0]
+    link.unlink()
+    print(f"已删除 {link}")
+    if not any(refs.iterdir()):
+        refs.rmdir()
+        print(f"已删除空目录 {refs}")
+
+
+def cmd_update(a):
+    db = load()
+    if a.all:
+        targets = db["repos"]
+    elif a.repo:
+        targets = [find_repo(db, a.repo)]
+    else:
+        die("请指定仓库名，或使用 --all")
+    failed = 0
+    for r in targets:
+        label = f"{r['category']}/{r['name']}"
+        path = repo_path(r)
+        if not path.is_dir():
+            print(f"✗ {label}：不在磁盘上，先运行 oss restore")
+            failed += 1
+            continue
+        if git(path, "status", "--porcelain", check=False):
+            print(f"✗ {label}：有本地改动，违反只读约定，已跳过")
+            failed += 1
+            continue
+        p = subprocess.run(["git", "-C", str(path), "pull", "--ff-only"], capture_output=True, text=True)
+        if p.returncode != 0:
+            print(f"✗ {label}：pull 失败\n{(p.stderr or p.stdout).strip()}")
+            failed += 1
+            continue
+        old, new = r.get("synced_commit"), git(path, "rev-parse", "--short", "HEAD")
+        r["synced_commit"], r["synced_at"] = new, today()
+        print(f"✓ {label}：" + ("已是最新" if old == new else f"{old} -> {new}"))
+    save(db)
+    return 1 if failed else 0
+
+
+def cmd_move(a):
+    db = load()
+    r = find_repo(db, a.repo)
+    check_category(db, a.category)
+    if r["category"] == a.category:
+        die(f"{r['name']} 已在 {a.category} 下")
+    src, dst = repo_path(r), OSS_HOME / a.category / r["name"]
+    if not src.is_dir():
+        die(f"{src} 不存在")
+    if dst.exists():
+        die(f"{dst} 已存在")
+    s = str(src)
+    links = [(l, t) for l, t in scan_links() if t == s or t.startswith(s + os.sep)]
+    dst.parent.mkdir(exist_ok=True)
+    src.rename(dst)
+    old_cat, r["category"] = r["category"], a.category
+    save(db)
+    for link, t in links:
+        link.unlink()
+        os.symlink(str(dst) + t[len(s):], link)
+        print(f"已修复 {link}")
+    print(f"已移动 {old_cat}/{r['name']} -> {a.category}/{r['name']}，修复 {len(links)} 个软链接")
+
+
+def cmd_usage(a):
+    db = load()
+    if a.repo:
+        find_repo(db, a.repo)
+    groups, unknown = {}, []
+    for link, t in scan_links():
+        r = match_repo(db, t)
+        if r is None:
+            unknown.append((link, t))
+        else:
+            groups.setdefault(r["name"], []).append(link)
+    repos = [r for r in db["repos"] if not a.repo or r["name"] == a.repo]
+    for r in repos:
+        links = groups.get(r["name"], [])
+        if links or a.repo:
+            print(f"{r['name']} ({r['category']})：{len(links)} 处引用")
+            for link in links:
+                print(f"  {link}")
+    if not a.repo:
+        unused = [r["name"] for r in repos if r["name"] not in groups]
+        if unused:
+            print(f"未被引用：{', '.join(unused)}")
+        if unknown:
+            print("指向 000_oss 但不对应任何已登记仓库的软链接：")
+            for link, t in unknown:
+                print(f"  {link} -> {t}")
+
+
+def cmd_index(a):
+    save(load())
+    print(f"已生成 {README_PATH}")
+
+
+def cmd_doctor(a):
+    db = load()
+    issues = []
+    registered = set()
+    for r in db["repos"]:
+        label = f"{r['category']}/{r['name']}"
+        registered.add((r["category"], r["name"]))
+        if r["category"] not in db["categories"]:
+            issues.append(f"{label}：分类不在 categories 中")
+        p = repo_path(r)
+        if not p.is_dir():
+            issues.append(f"缺失：{label} 已登记但不在磁盘上（oss restore 可重建）")
+            continue
+        if git(p, "status", "--porcelain", check=False):
+            issues.append(f"有本地改动：{label}（违反只读约定）")
+        cur = git(p, "rev-parse", "--abbrev-ref", "HEAD", check=False)
+        default = git(p, "rev-parse", "--abbrev-ref", "origin/HEAD", check=False).removeprefix("origin/")
+        if cur and default and cur != default:
+            issues.append(f"不在默认分支：{label} 当前为 {cur}，默认为 {default}")
+    for d in sorted(OSS_HOME.iterdir()):
+        if not d.is_dir() or d.name.startswith(".") or d.name == "bin":
+            continue
+        if d.name not in db["categories"]:
+            issues.append(f"未知分类目录：{d.name}/")
+            continue
+        for c in sorted(d.iterdir()):
+            if c.is_dir() and (d.name, c.name) not in registered:
+                issues.append(f"未登记：{d.name}/{c.name} 不在 repos.json 中")
+    for link, t in scan_links():
+        if not os.path.exists(t):
+            issues.append(f"失效软链接：{link} -> {t}")
+    if not issues:
+        print("✓ 一切正常")
+        return 0
+    for i in issues:
+        print(f"✗ {i}")
+    print(f"共 {len(issues)} 个问题")
+    return 1
+
+
+def cmd_restore(a):
+    db = load()
+    for c in db["categories"]:
+        (OSS_HOME / c).mkdir(exist_ok=True)
+    cloned = failed = 0
+    for r in db["repos"]:
+        p = repo_path(r)
+        if p.exists():
+            continue
+        print(f"克隆 {r['category']}/{r['name']} ...")
+        if clone(r["url"], p, r.get("clone", "blob:none")):
+            r["synced_commit"], r["synced_at"] = git(p, "rev-parse", "--short", "HEAD"), today()
+            cloned += 1
+        else:
+            print(f"✗ {r['category']}/{r['name']} 克隆失败")
+            failed += 1
+    if cloned:
+        save(db)
+    print(f"重建 {cloned} 个仓库" + (f"，失败 {failed} 个" if failed else ""))
+    return 1 if failed else 0
+
+
+def build_parser():
+    p = argparse.ArgumentParser(prog="oss", description=f"管理开源参考仓库库（只读）：{OSS_HOME}")
+    sub = p.add_subparsers(dest="cmd", metavar="<命令>")
+
+    s = sub.add_parser("add", help="克隆仓库并登记到索引")
+    s.add_argument("url", help="GitHub URL 或 owner/repo")
+    s.add_argument("category", help="主分类")
+    s.add_argument("--name", help="目录名，默认用仓库名，撞名时自动改为 仓库名__作者")
+    s.add_argument("--desc", default="", help="一句话说明")
+    s.add_argument("--tags", default="", help="逗号分隔的标签")
+    s.add_argument("--shallow", action="store_true", help="用 --depth 1 浅克隆（超大仓库）")
+    s.set_defaults(func=cmd_add)
+
+    s = sub.add_parser("link", help="在当前项目创建 .refs/<仓库名> 软链接")
+    s.add_argument("repo")
+    s.add_argument("--as", dest="alias", help="软链接的短名")
+    s.set_defaults(func=cmd_link)
+
+    s = sub.add_parser("unlink", help="删除当前项目 .refs/ 下的软链接")
+    s.add_argument("name", help="软链接名或仓库名")
+    s.set_defaults(func=cmd_unlink)
+
+    s = sub.add_parser("update", help="git pull --ff-only 并回写同步信息")
+    s.add_argument("repo", nargs="?")
+    s.add_argument("--all", action="store_true", help="更新全部仓库")
+    s.set_defaults(func=cmd_update)
+
+    s = sub.add_parser("move", help="移动到新分类，并修复所有指向它的软链接")
+    s.add_argument("repo")
+    s.add_argument("category")
+    s.set_defaults(func=cmd_move)
+
+    s = sub.add_parser("usage", help=f"扫描 {SCAN_ROOT}，列出引用关系")
+    s.add_argument("repo", nargs="?")
+    s.set_defaults(func=cmd_usage)
+
+    s = sub.add_parser("index", help="根据 repos.json 重新生成 README.md")
+    s.set_defaults(func=cmd_index)
+
+    s = sub.add_parser("doctor", help="检查失效链接、本地改动、索引与磁盘是否一致")
+    s.set_defaults(func=cmd_doctor)
+
+    s = sub.add_parser("restore", help="按 repos.json 克隆所有缺失的仓库")
+    s.set_defaults(func=cmd_restore)
+    return p
+
+
+def main(argv=None):
+    p = build_parser()
+    a = p.parse_args(argv)
+    if not a.cmd:
+        p.print_help()
+        return 0
+    try:
+        return a.func(a) or 0
+    except OssError as e:
+        print(f"oss: {e}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
