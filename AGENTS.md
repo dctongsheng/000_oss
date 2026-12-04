@@ -28,6 +28,7 @@
 | 命令 | 作用 |
 |---|---|
 | `oss add <url\|owner/repo> <分类> [--name] [--desc] [--tags a,b] [--shallow]` | 克隆并登记 |
+| `oss list [分类] [--tag 标签]`（别名 `oss ls`） | 列出已登记的仓库，标出磁盘上缺失的 |
 | `oss link <仓库> [--as 短名]` / `oss unlink <名>` | 在当前项目创建 / 删除软链接 |
 | `oss update <仓库>` / `oss update --all` | `git pull --ff-only`，回写 commit 与日期；有本地改动时拒绝 |
 | `oss move <仓库> <新分类>` | 换分类，并修复 `~/xm26` 下所有指向它的软链接 |

@@ -11,7 +11,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 OSS_HOME = Path(os.environ.get("OSS_HOME") or Path(__file__).resolve().parent.parent).expanduser().resolve()
 SCAN_ROOT = Path(os.environ.get("OSS_SCAN_ROOT") or OSS_HOME.parent).expanduser().resolve()
@@ -204,6 +204,7 @@ oss unlink short            # 删除软链接，.refs/ 空了会一并删除
 ### 维护
 
 ```bash
+oss list [分类] [--tag x]   # 列出已登记的仓库，别名 oss ls
 oss update repo             # git pull --ff-only，回写同步 commit 与日期
 oss update --all
 oss move repo agent_core    # 换分类，并修复 ~/xm26 下所有指向它的软链接
@@ -417,6 +418,35 @@ def cmd_usage(a):
                 print(f"  {link} -> {t}")
 
 
+def cmd_list(a):
+    db = load()
+    if a.category:
+        check_category(db, a.category)
+    repos = [
+        r for r in db["repos"]
+        if (not a.category or r["category"] == a.category) and (not a.tag or a.tag in r.get("tags", []))
+    ]
+    if not repos:
+        print("没有匹配的仓库" if db["repos"] else "还没有仓库，用 oss add 添加")
+        return
+    width = max(len(r["name"]) for r in repos)
+    groups = {}
+    for r in repos:
+        groups.setdefault(r["category"], []).append(r)
+    for c in [c for c in db["categories"] if c in groups] + [c for c in groups if c not in db["categories"]]:
+        print(f"{c}（{len(groups[c])}）")
+        for r in groups[c]:
+            parts = [r["name"].ljust(width), r.get("synced_at", "")]
+            if not repo_path(r).is_dir():
+                parts.append("[缺失]")
+            if r.get("description"):
+                parts.append(r["description"])
+            if r.get("tags"):
+                parts.append(" ".join(f"#{t}" for t in r["tags"]))
+            print("  " + "  ".join(parts))
+    print(f"共 {len(repos)} 个仓库")
+
+
 def cmd_index(a):
     save(load())
     print(f"已生成 {README_PATH}")
@@ -520,6 +550,11 @@ def build_parser():
     s = sub.add_parser("usage", help=f"扫描 {SCAN_ROOT}，列出引用关系")
     s.add_argument("repo", nargs="?")
     s.set_defaults(func=cmd_usage)
+
+    s = sub.add_parser("list", aliases=["ls"], help="列出已登记的仓库")
+    s.add_argument("category", nargs="?", help="只看某个分类")
+    s.add_argument("--tag", help="按标签筛选")
+    s.set_defaults(func=cmd_list)
 
     s = sub.add_parser("index", help="根据 repos.json 重新生成 README.md")
     s.set_defaults(func=cmd_index)
