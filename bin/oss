@@ -11,6 +11,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
+__version__ = "0.1.0"
+
 OSS_HOME = Path(os.environ.get("OSS_HOME") or Path(__file__).resolve().parent.parent).expanduser().resolve()
 SCAN_ROOT = Path(os.environ.get("OSS_SCAN_ROOT") or OSS_HOME.parent).expanduser().resolve()
 DB_PATH = OSS_HOME / "repos.json"
@@ -428,6 +430,7 @@ def cmd_restore(a):
 
 def build_parser():
     p = argparse.ArgumentParser(prog="oss", description=f"管理开源参考仓库库（只读）：{OSS_HOME}")
+    p.add_argument("-V", "--version", action="version", version=f"oss {__version__}")
     sub = p.add_subparsers(dest="cmd", metavar="<命令>")
 
     s = sub.add_parser("add", help="克隆仓库并登记到索引")
