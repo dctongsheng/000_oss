@@ -11,10 +11,11 @@ import sys
 from datetime import date
 from pathlib import Path
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 OSS_HOME = Path(os.environ.get("OSS_HOME") or Path(__file__).resolve().parent.parent).expanduser().resolve()
 SCAN_ROOT = Path(os.environ.get("OSS_SCAN_ROOT") or OSS_HOME.parent).expanduser().resolve()
+REPOS_DIR = OSS_HOME / "repos"
 DB_PATH = OSS_HOME / "repos.json"
 README_PATH = OSS_HOME / "README.md"
 REFS = ".refs"
@@ -70,6 +71,7 @@ def autocommit(msg):
     files = [DB_PATH.name, README_PATH.name]
     if not git(OSS_HOME, "status", "--porcelain", "--", *files, check=False):
         return
+    git(OSS_HOME, "add", "--", *files, check=False)
     r = subprocess.run(
         ["git", "-C", str(OSS_HOME), "commit", "-q", "-m", msg, "--", *files], capture_output=True, text=True
     )
@@ -80,7 +82,7 @@ def autocommit(msg):
 
 
 def repo_path(r):
-    return OSS_HOME / r["category"] / r["name"]
+    return REPOS_DIR / r["category"] / r["name"]
 
 
 def find_repo(db, name):
@@ -191,10 +193,10 @@ README_GUIDE = """\
 ├── README.md                   # 由 oss 自动生成（本文件）
 ├── AGENTS.md                   # 约定，写给 Agent 看
 ├── bin/oss                     # 管理脚本
-└── <分类>/<仓库名>/             # 克隆下来的仓库，只读，不进 git
+└── repos/<分类>/<仓库名>/       # 克隆下来的仓库，只读，不进 git
 
 ~/xm26/<某个项目>/
-└── .refs/<仓库名> -> ~/xm26/000_oss/<分类>/<仓库名>    # 绝对路径软链接，被 git 忽略
+└── .refs/<仓库名> -> ~/xm26/000_oss/repos/<分类>/<仓库名>    # 绝对路径软链接，被 git 忽略
 ```
 
 - 每个开源仓库只克隆一份，所有项目共享，所以参考仓库**只读**，不要通过软链接修改代码。
@@ -305,7 +307,7 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 
 - **项目挪了位置，软链接会失效吗？** 不会。软链接用绝对路径指向 `000_oss`，项目放哪都行。反过来，`000_oss` 以及其中的分类和仓库目录不能手动移动或改名，换分类请用 `oss move`。
 - **软链接失效了怎么办？** 运行 `oss doctor` 找出来。仓库目录丢了就用 `oss restore` 重建；仓库已不再登记就用 `oss unlink` 删掉链接。
-- **`oss update` 拒绝更新？** 说明仓库里有本地改动。用 `git -C ~/xm26/000_oss/<分类>/<仓库> status` 查看，确认不需要后用 `git -C <同一路径> checkout -- .` 丢弃。
+- **`oss update` 拒绝更新？** 说明仓库里有本地改动。用 `git -C ~/xm26/000_oss/repos/<分类>/<仓库> status` 查看，确认不需要后用 `git -C <同一路径> checkout -- .` 丢弃。
 - **需要修改参考代码？** 不要在这里改。把代码复制进项目，或者 fork 一份放在项目里。
 """
 
@@ -365,7 +367,7 @@ def cmd_add(a):
         if name in names:
             die(f"名称 {repo} 和 {name} 都已被占用，请用 --name 指定")
         print(f"名称 {repo} 已被占用，改用 {name}")
-    dest = OSS_HOME / a.category / name
+    dest = REPOS_DIR / a.category / name
     if dest.exists():
         die(f"{dest} 已存在但未登记，先运行 oss doctor 检查")
     mode = "shallow" if a.shallow else "blob:none"
@@ -465,7 +467,7 @@ def cmd_move(a):
     check_category(db, a.category)
     if r["category"] == a.category:
         die(f"{r['name']} 已在 {a.category} 下")
-    src, dst = repo_path(r), OSS_HOME / a.category / r["name"]
+    src, dst = repo_path(r), REPOS_DIR / a.category / r["name"]
     if not src.is_dir():
         die(f"{src} 不存在")
     if dst.exists():
@@ -558,14 +560,12 @@ def cmd_addcat(a):
         die("分类名请用小写 snake_case，例如 skills、agent_eval")
     if name in db["categories"]:
         die(f"分类 {name} 已存在")
-    if name == "bin":
-        die("bin 是保留目录名")
     cats = {c: d for c, d in db["categories"].items() if c != "_inbox"}
     cats[name] = a.desc
     if "_inbox" in db["categories"]:
         cats["_inbox"] = db["categories"]["_inbox"]
     db["categories"] = cats
-    (OSS_HOME / name).mkdir(exist_ok=True)
+    (REPOS_DIR / name).mkdir(parents=True, exist_ok=True)
     save(db, f"新增分类 {name}")
     print(f"已新增分类 {name}" + ("" if a.desc else "（没有说明，可编辑 repos.json 补上后运行 oss index）"))
 
@@ -594,11 +594,11 @@ def cmd_doctor(a):
         default = git(p, "rev-parse", "--abbrev-ref", "origin/HEAD", check=False).removeprefix("origin/")
         if cur and default and cur != default:
             issues.append(f"不在默认分支：{label} 当前为 {cur}，默认为 {default}")
-    for d in sorted(OSS_HOME.iterdir()):
-        if not d.is_dir() or d.name.startswith(".") or d.name == "bin":
+    for d in sorted(REPOS_DIR.iterdir()) if REPOS_DIR.is_dir() else []:
+        if not d.is_dir() or d.name.startswith("."):
             continue
         if d.name not in db["categories"]:
-            issues.append(f"未知分类目录：{d.name}/")
+            issues.append(f"未知分类目录：repos/{d.name}/")
             continue
         for c in sorted(d.iterdir()):
             if c.is_dir() and (d.name, c.name) not in registered:
@@ -618,7 +618,7 @@ def cmd_doctor(a):
 def cmd_restore(a):
     db = load()
     for c in db["categories"]:
-        (OSS_HOME / c).mkdir(exist_ok=True)
+        (REPOS_DIR / c).mkdir(parents=True, exist_ok=True)
     cloned = failed = 0
     for r in db["repos"]:
         p = repo_path(r)

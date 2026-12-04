@@ -6,11 +6,12 @@
 
 - **仓库目录只读。** 只能通过 `oss add`、`oss update`、`oss move`、`oss restore` 改动；禁止编辑代码、切换分支、提交。需要修改的项目不要放进这里，放在项目内部或自己的 fork。
 - **`repos.json` 是唯一数据源。** `README.md` 由脚本生成，不要手改；手动改过 `repos.json` 后运行 `oss index`。
-- **路径固定。** 其他项目里的软链接用绝对路径指向这里，不要移动或重命名 `000_oss`、分类目录和仓库目录；换分类用 `oss move`，它会修复所有软链接。
+- **路径固定。** 其他项目里的软链接用绝对路径指向这里，不要移动或重命名 `000_oss`、`repos/`、分类目录和仓库目录；换分类用 `oss move`，它会修复所有软链接。
 
 ## 结构
 
-- `<分类>/<仓库名>`：每个仓库只属于一个主分类，其他归属写进 `tags`。
+- 顶层只放元数据和工具：`repos.json`、`README.md`、`AGENTS.md`、`bin/`。
+- `repos/<分类>/<仓库名>`：克隆下来的仓库。每个仓库只属于一个主分类，其他归属写进 `tags`。
 - 仓库名用 GitHub 原名；撞名时为 `仓库名__作者`（`oss add` 自动处理）。
 - 分类定义在 `repos.json` 的 `categories` 中。新增分类用 `oss addcat <分类> "说明"`（小写 snake_case）；攒到约 3 个仓库再开新分类，拿不准就放 `_inbox`。
 - 默认用 `git clone --filter=blob:none`（保留完整提交历史，文件内容按需下载）；超大仓库用 `--shallow`。
@@ -47,7 +48,7 @@
 
 ## Git
 
-外层仓库只跟踪 `.gitignore`、`AGENTS.md`、`README.md`、`repos.json`、`bin/`，所有分类目录都被忽略。
+外层仓库只跟踪 `.gitignore`、`AGENTS.md`、`README.md`、`repos.json`、`bin/`，整个 `repos/` 被忽略。
 
 `oss add`、`update`、`move`、`restore`、`index` 执行后会自动提交 `repos.json` 和 `README.md`（`git commit -- <这两个文件>`，不影响其他已暂存或未暂存的改动），加 `--no-commit` 跳过。改 `bin/oss`、`AGENTS.md` 仍需手动提交。
 

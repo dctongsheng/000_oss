@@ -1,4 +1,4 @@
-/*/
-!/bin/
+/repos/
+__pycache__/
 .DS_Store
 *.tmp
