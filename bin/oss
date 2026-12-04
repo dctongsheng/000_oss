@@ -11,7 +11,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 OSS_HOME = Path(os.environ.get("OSS_HOME") or Path(__file__).resolve().parent.parent).expanduser().resolve()
 SCAN_ROOT = Path(os.environ.get("OSS_SCAN_ROOT") or OSS_HOME.parent).expanduser().resolve()
@@ -221,6 +221,7 @@ oss --version
 oss list                    # 按分类列出全部仓库，别名 oss ls
 oss list memory             # 只看某个分类
 oss list --tag rag          # 按标签筛选
+oss cats                    # 列出分类及各自的仓库数
 ```
 
 ```text
@@ -297,7 +298,7 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 ```
 
 - **补简介和标签：** 编辑 `repos.json` 中对应条目的 `description`、`tags`，然后运行 `oss index`。
-- **新增分类：** 在 `repos.json` 的 `categories` 中加一项，然后运行 `oss index`。攒到约 3 个仓库再开新分类。
+- **分类：** `oss cats` 列出分类及各自的仓库数；`oss addcat skills "Agent Skills 与能力包"` 新增分类（小写 snake_case，排在 `_inbox` 之前，自动建目录）。攒到约 3 个仓库再开新分类。
 - **删除仓库：** 为避免误删，没有专门命令。先用 `oss usage <仓库>` 确认没有项目在用，再删掉目录和 `repos.json` 中的条目，最后运行 `oss index` 和 `oss doctor`。
 
 ## 常见问题
@@ -539,6 +540,36 @@ def cmd_list(a):
     print(f"共 {len(repos)} 个仓库")
 
 
+def cmd_cats(a):
+    db = load()
+    counts = {}
+    for r in db["repos"]:
+        counts[r["category"]] = counts.get(r["category"], 0) + 1
+    width = max(len(c) for c in db["categories"])
+    for c, desc in db["categories"].items():
+        print(f"{c.ljust(width)}  {counts.get(c, 0):>3}  {desc}")
+    print(f"共 {len(db['categories'])} 个分类")
+
+
+def cmd_addcat(a):
+    db = load()
+    name = a.name
+    if not re.fullmatch(r"_?[a-z][a-z0-9_]*", name):
+        die("分类名请用小写 snake_case，例如 skills、agent_eval")
+    if name in db["categories"]:
+        die(f"分类 {name} 已存在")
+    if name == "bin":
+        die("bin 是保留目录名")
+    cats = {c: d for c, d in db["categories"].items() if c != "_inbox"}
+    cats[name] = a.desc
+    if "_inbox" in db["categories"]:
+        cats["_inbox"] = db["categories"]["_inbox"]
+    db["categories"] = cats
+    (OSS_HOME / name).mkdir(exist_ok=True)
+    save(db, f"新增分类 {name}")
+    print(f"已新增分类 {name}" + ("" if a.desc else "（没有说明，可编辑 repos.json 补上后运行 oss index）"))
+
+
 def cmd_index(a):
     save(load(), "重新生成 README")
     print(f"已生成 {README_PATH}")
@@ -649,6 +680,14 @@ def build_parser():
     s.add_argument("category", nargs="?", help="只看某个分类")
     s.add_argument("--tag", help="按标签筛选")
     s.set_defaults(func=cmd_list)
+
+    s = sub.add_parser("cats", help="列出分类及各自的仓库数")
+    s.set_defaults(func=cmd_cats)
+
+    s = sub.add_parser("addcat", parents=[nc], help="新增分类")
+    s.add_argument("name", help="分类名，小写 snake_case")
+    s.add_argument("desc", nargs="?", default="", help="一句话说明")
+    s.set_defaults(func=cmd_addcat)
 
     s = sub.add_parser("index", parents=[nc], help="根据 repos.json 重新生成 README.md")
     s.set_defaults(func=cmd_index)

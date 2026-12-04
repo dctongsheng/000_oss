@@ -12,7 +12,7 @@
 
 - `<分类>/<仓库名>`：每个仓库只属于一个主分类，其他归属写进 `tags`。
 - 仓库名用 GitHub 原名；撞名时为 `仓库名__作者`（`oss add` 自动处理）。
-- 分类定义在 `repos.json` 的 `categories` 中。新增分类：在 `categories` 里加一项后运行 `oss index`；攒到约 3 个仓库再开新分类，拿不准就放 `_inbox`。
+- 分类定义在 `repos.json` 的 `categories` 中。新增分类用 `oss addcat <分类> "说明"`（小写 snake_case）；攒到约 3 个仓库再开新分类，拿不准就放 `_inbox`。
 - 默认用 `git clone --filter=blob:none`（保留完整提交历史，文件内容按需下载）；超大仓库用 `--shallow`。
 
 ## 在其他项目中引用
@@ -34,6 +34,7 @@
 |---|---|
 | `oss add <url\|owner/repo> <分类> [--name] [--desc] [--tags a,b] [--shallow]` | 克隆并登记 |
 | `oss list [分类] [--tag 标签]`（别名 `oss ls`） | 列出已登记的仓库，标出磁盘上缺失的 |
+| `oss cats` / `oss addcat <分类> ["说明"]` | 列出分类 / 新增分类（排在 `_inbox` 前，自动建目录） |
 | `oss link <仓库> [--as 短名]` / `oss unlink <名>` | 在当前项目创建 / 删除软链接 |
 | `oss update <仓库>` / `oss update --all` | `git pull --ff-only`，回写 commit 与日期；有本地改动时拒绝 |
 | `oss move <仓库> <新分类>` | 换分类，并修复 `~/xm26` 下所有指向它的软链接 |
