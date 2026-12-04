@@ -42,6 +42,7 @@ oss --version
 oss list                    # 按分类列出全部仓库，别名 oss ls
 oss list memory             # 只看某个分类
 oss list --tag rag          # 按标签筛选
+oss cats                    # 列出分类及各自的仓库数
 ```
 
 ```text
@@ -118,7 +119,7 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 ```
 
 - **补简介和标签：** 编辑 `repos.json` 中对应条目的 `description`、`tags`，然后运行 `oss index`。
-- **新增分类：** 在 `repos.json` 的 `categories` 中加一项，然后运行 `oss index`。攒到约 3 个仓库再开新分类。
+- **分类：** `oss cats` 列出分类及各自的仓库数；`oss addcat skills "Agent Skills 与能力包"` 新增分类（小写 snake_case，排在 `_inbox` 之前，自动建目录）。攒到约 3 个仓库再开新分类。
 - **删除仓库：** 为避免误删，没有专门命令。先用 `oss usage <仓库>` 确认没有项目在用，再删掉目录和 `repos.json` 中的条目，最后运行 `oss index` 和 `oss doctor`。
 
 ## 常见问题
