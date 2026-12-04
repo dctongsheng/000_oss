@@ -10,6 +10,16 @@
   },
   "repos": [
     {
+      "name": "deepseek-harness",
+      "url": "https://github.com/deepseek-ai/deepseek-harness.git",
+      "category": "agent_core",
+      "tags": [],
+      "description": "",
+      "clone": "blob:none",
+      "synced_commit": "841f76d3c5",
+      "synced_at": "2026-12-04"
+    },
+    {
       "name": "linger",
       "url": "https://github.com/simplexai-labs/linger.git",
       "category": "personal_agent",

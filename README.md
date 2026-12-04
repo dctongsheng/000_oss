@@ -129,12 +129,12 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 
 ## 索引
 
-共 1 个仓库。
+共 2 个仓库。
 
 | 分类 | 数量 | 说明 |
 |---|---|---|
 | [personal_agent](#personal_agent) | 1 | 有身份、记忆、陪伴属性的个人 Agent |
-| [agent_core](#agent_core) | 0 | Agent 框架、运行时、SDK、编码 Agent |
+| [agent_core](#agent_core) | 1 | Agent 框架、运行时、SDK、编码 Agent |
 | [memory](#memory) | 0 | 记忆系统、RAG、上下文管理 |
 | [database](#database) | 0 | 数据库、向量库、存储 |
 | [multi_agent](#multi_agent) | 0 | 多 Agent 编排与调度 |
@@ -153,7 +153,9 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 
 Agent 框架、运行时、SDK、编码 Agent
 
-_暂无_
+| 仓库 | 简介 | 标签 | 同步 |
+|---|---|---|---|
+| [deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) |  |  | 2026-12-04 `841f76d3c5` |
 
 ### memory
 
