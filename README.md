@@ -141,6 +141,7 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 | [database](#database) | 0 | 数据库、向量库、存储 |
 | [multi_agent](#multi_agent) | 0 | 多 Agent 编排与调度 |
 | [agent_ui](#agent_ui) | 0 | Agent 的桌面端、Web 端与会话可视化工具 |
+| [skills](#skills) | 0 | Agent skills 能力包 |
 | [_inbox](#_inbox) | 0 | 刚克隆、还没想好放哪的仓库，定期清理 |
 
 ### personal_agent
@@ -180,6 +181,12 @@ _暂无_
 ### agent_ui
 
 Agent 的桌面端、Web 端与会话可视化工具
+
+_暂无_
+
+### skills
+
+Agent skills 能力包
 
 _暂无_
 
