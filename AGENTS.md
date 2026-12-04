@@ -21,7 +21,12 @@
 
 - 在项目的 git 根目录（不是 git 仓库时为当前目录）生成 `.refs/<名>`，一个仓库一个绝对路径软链接。
 - 自动在项目 `.gitignore` 中加入 `.refs/`；全局 `~/.config/git/ignore` 也忽略了 `.refs/`。
-- `.refs/` 被 git 忽略，ripgrep 默认搜不到，读取时需显式指定路径，如 `rg xxx .refs/<名>`。
+- `.refs/` 被 git 忽略，ripgrep 默认搜不到，需显式指定路径：`rg xxx .refs/<名>` 搜单个仓库，`rg -L xxx .refs` 搜全部（`-L` 跟随软链接）。
+- 查看引用：当前项目用 `ls -la .refs`；全局用 `oss usage [仓库]`（扫描 `~/xm26`，约 5～10 秒）。
+
+## 删除仓库
+
+没有 `remove` 命令，避免误删。按顺序：`oss usage <仓库>` 确认无引用 → 删除仓库目录 → 删除 `repos.json` 中的条目 → `oss index` → `oss doctor`。
 
 ## 命令
 

@@ -11,7 +11,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 OSS_HOME = Path(os.environ.get("OSS_HOME") or Path(__file__).resolve().parent.parent).expanduser().resolve()
 SCAN_ROOT = Path(os.environ.get("OSS_SCAN_ROOT") or OSS_HOME.parent).expanduser().resolve()
@@ -163,6 +163,23 @@ def cell(s):
 
 
 README_GUIDE = """\
+## 工作方式
+
+```text
+~/xm26/000_oss/                 # 本仓库：git 只跟踪元数据和脚本
+├── repos.json                  # 唯一数据源：分类定义 + 仓库清单
+├── README.md                   # 由 oss 自动生成（本文件）
+├── AGENTS.md                   # 约定，写给 Agent 看
+├── bin/oss                     # 管理脚本
+└── <分类>/<仓库名>/             # 克隆下来的仓库，只读，不进 git
+
+~/xm26/<某个项目>/
+└── .refs/<仓库名> -> ~/xm26/000_oss/<分类>/<仓库名>    # 绝对路径软链接，被 git 忽略
+```
+
+- 每个开源仓库只克隆一份，所有项目共享，所以参考仓库**只读**，不要通过软链接修改代码。
+- 每个仓库只放在一个主分类下，其他归属写进标签。
+
 ## 安装
 
 依赖：git、Python 3.9+（只用标准库）。
@@ -176,6 +193,22 @@ oss --version
 ```
 
 ## 使用
+
+### 查看仓库
+
+```bash
+oss list                    # 按分类列出全部仓库，别名 oss ls
+oss list memory             # 只看某个分类
+oss list --tag rag          # 按标签筛选
+```
+
+```text
+personal_agent（1）
+  linger  2026-12-04  一句话说明  #标签
+共 1 个仓库
+```
+
+登记了但磁盘上没有的仓库会标 `[缺失]`，运行 `oss restore` 重建。
 
 ### 添加仓库
 
@@ -192,28 +225,66 @@ oss add https://github.com/owner/huge-repo database --shallow   # 超大仓库�
 
 ```bash
 cd ~/xm26/001_many_agents/16_luxi
-oss link repo               # 生成 <项目 git 根目录>/.refs/repo -> ~/xm26/000_oss/<分类>/repo
-oss link repo --as short    # 自定义软链接名
-oss unlink short            # 删除软链接，.refs/ 空了会一并删除
+oss link linger             # 生成 <项目 git 根目录>/.refs/linger
+oss link linger --as lg     # 自定义软链接名
+oss unlink lg               # 删除软链接（写仓库名也行），.refs/ 空了会一并删除
 ```
 
-- `oss link` 会自动在项目 `.gitignore` 中加入 `.refs/`。
-- `.refs/` 被 git 忽略，ripgrep 默认搜不到，需显式指定路径：`rg xxx .refs/repo`。
-- 参考仓库只读：不要通过软链接修改代码。
+- 在项目任意子目录执行都行：软链接总是建在项目的 git 根目录，不是 git 仓库时建在当前目录。
+- 第一次链接时会自动在项目 `.gitignore` 中加入 `.refs/`。
 
-### 维护
+`.refs/` 被 git 忽略，`rg` 默认会跳过它，搜索参考代码时要显式指定路径：
 
 ```bash
-oss list [分类] [--tag x]   # 列出已登记的仓库，别名 oss ls
-oss update repo             # git pull --ff-only，回写同步 commit 与日期
+rg "关键词" .refs/linger    # 搜某一个参考仓库
+rg -L "关键词" .refs        # 搜项目引用的全部参考仓库（-L 跟随软链接）
+```
+
+### 查看软链接情况
+
+```bash
+ls -la .refs                # 当前项目链接了哪些仓库，即时返回
+oss usage                   # 扫描 ~/xm26：每个仓库被哪些项目引用，哪些没被引用
+oss usage linger            # 只看某个仓库被哪些项目引用
+oss doctor                  # 找出失效的软链接等问题
+```
+
+```text
+linger (personal_agent)：1 处引用
+  /Users/biws01/xm26/001_many_agents/16_luxi/.refs/linger
+未被引用：mem0, graphiti
+```
+
+`usage`、`doctor`、`move` 需要扫描整个 `~/xm26`（已跳过 `node_modules`、构建产物等目录），每次大约 5～10 秒。
+
+### 更新
+
+```bash
+oss update linger           # git pull --ff-only，回写同步 commit 与日期
 oss update --all
-oss move repo agent_core    # 换分类，并修复 ~/xm26 下所有指向它的软链接
-oss usage [repo]            # 查看哪些项目引用了哪些仓库
-oss doctor                  # 检查失效链接、本地改动、索引与磁盘是否一致
+```
+
+只做快进更新，不会定时自动拉取。仓库有本地改动（违反只读约定）时会拒绝更新。
+
+### 整理与维护
+
+```bash
+oss move linger agent_core  # 换分类，并修复 ~/xm26 下所有指向它的软链接
+oss doctor                  # 检查失效链接、本地改动、非默认分支、索引与磁盘是否一致
+oss restore                 # 按 repos.json 克隆所有缺失的仓库
 oss index                   # 手动改过 repos.json 后重新生成本文件
 ```
 
-新增分类：在 `repos.json` 的 `categories` 中加一项，然后运行 `oss index`。
+- **补简介和标签：** 编辑 `repos.json` 中对应条目的 `description`、`tags`，然后运行 `oss index`。
+- **新增分类：** 在 `repos.json` 的 `categories` 中加一项，然后运行 `oss index`。攒到约 3 个仓库再开新分类。
+- **删除仓库：** 为避免误删，没有专门命令。先用 `oss usage <仓库>` 确认没有项目在用，再删掉目录和 `repos.json` 中的条目，最后运行 `oss index` 和 `oss doctor`。
+
+## 常见问题
+
+- **项目挪了位置，软链接会失效吗？** 不会。软链接用绝对路径指向 `000_oss`，项目放哪都行。反过来，`000_oss` 以及其中的分类和仓库目录不能手动移动或改名，换分类请用 `oss move`。
+- **软链接失效了怎么办？** 运行 `oss doctor` 找出来。仓库目录丢了就用 `oss restore` 重建；仓库已不再登记就用 `oss unlink` 删掉链接。
+- **`oss update` 拒绝更新？** 说明仓库里有本地改动。用 `git -C ~/xm26/000_oss/<分类>/<仓库> status` 查看，确认不需要后用 `git -C <同一路径> checkout -- .` 丢弃。
+- **需要修改参考代码？** 不要在这里改。把代码复制进项目，或者 fork 一份放在项目里。
 """
 
 
