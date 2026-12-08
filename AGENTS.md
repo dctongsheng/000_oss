@@ -10,8 +10,9 @@
 
 ## 结构
 
-- 顶层只放元数据和工具：`repos.json`、`README.md`、`AGENTS.md`、`bin/`。
+- 顶层只放元数据和工具：`repos.json`、`README.md`、`AGENTS.md`、`bin/`，以及 `repos/`、`study/` 两个目录。
 - `repos/<分类>/<仓库名>`：克隆下来的仓库。每个仓库只属于一个主分类，其他归属写进 `tags`。
+- `study/<仓库名>/`：分析和学习开源项目的笔记，可自由编辑，被 git 忽略。笔记写在这里，不要写进 `repos/` 下的仓库目录。
 - 仓库名用 GitHub 原名；撞名时为 `仓库名__作者`（`oss add` 自动处理）。
 - 分类定义在 `repos.json` 的 `categories` 中。新增分类用 `oss addcat <分类> "说明"`（小写 snake_case）；攒到约 3 个仓库再开新分类，拿不准就放 `_inbox`。
 - 默认用 `git clone --filter=blob:none`（保留完整提交历史，文件内容按需下载）；超大仓库用 `--shallow`。
@@ -48,7 +49,7 @@
 
 ## Git
 
-外层仓库只跟踪 `.gitignore`、`AGENTS.md`、`README.md`、`repos.json`、`bin/`，整个 `repos/` 被忽略。
+外层仓库只跟踪 `.gitignore`、`AGENTS.md`、`README.md`、`repos.json`、`bin/`，整个 `repos/` 和 `study/` 被忽略。
 
 `oss add`、`update`、`move`、`restore`、`index` 执行后会自动提交 `repos.json` 和 `README.md`（`git commit -- <这两个文件>`，不影响其他已暂存或未暂存的改动），加 `--no-commit` 跳过。改 `bin/oss`、`AGENTS.md` 仍需手动提交。
 
