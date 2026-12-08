@@ -21,6 +21,16 @@
       "synced_at": "2026-12-04"
     },
     {
+      "name": "mirabase",
+      "url": "https://github.com/mirabase/mirabase",
+      "category": "memory",
+      "tags": [],
+      "description": "",
+      "clone": "blob:none",
+      "synced_commit": "6d17bc8",
+      "synced_at": "2026-12-07"
+    },
+    {
       "name": "linger",
       "url": "https://github.com/simplexai-labs/linger.git",
       "category": "personal_agent",
