@@ -62,6 +62,16 @@
       "synced_at": "2026-12-04"
     },
     {
+      "name": "OpenMausBot",
+      "url": "https://github.com/milind-soni/OpenMausBot.git",
+      "category": "personal_agent",
+      "tags": [],
+      "description": "",
+      "clone": "blob:none",
+      "synced_commit": "1f5584fa3",
+      "synced_at": "2026-12-09"
+    },
+    {
       "name": "mattpocock-skills",
       "url": "https://github.com/mattpocock/skills.git",
       "category": "skills",
