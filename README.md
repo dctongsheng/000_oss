@@ -77,6 +77,19 @@ oss unlink lg               # 删除软链接（写仓库名也行），.refs/ �
 - 在项目任意子目录执行都行：软链接总是建在项目的 git 根目录，不是 git 仓库时建在当前目录。
 - 第一次链接时会自动在项目 `.gitignore` 中加入 `.refs/`。
 
+需要修改参考代码时用 `oss copy`，导出一份不带 `.git` 的独立副本，副本归项目自己管、进项目 git：
+
+```bash
+oss copy linger             # 导出到 <项目 git 根目录>/vendor/linger
+oss copy linger --as lg     # 导出到 <项目根>/vendor/lg
+oss copy linger .           # 已存在的目录或以 / 结尾：放到其中，得到 ./linger
+oss copy linger lib/mylinger    # 不存在的路径：就是副本目录本身，父目录自动创建
+```
+
+- 内容是仓库 HEAD 的已跟踪文件（`git archive`），不含 `.git` 和未跟踪文件；`blob:none` 克隆首次导出可能需要联网下载文件内容。
+- 目标已存在时拒绝，不会覆盖。
+- link 只读、所有项目共享一份；copy 是项目私有副本，可以随意改，但不会随 `oss update` 更新。
+
 `.refs/` 被 git 忽略，`rg` 默认会跳过它，搜索参考代码时要显式指定路径：
 
 ```bash
@@ -128,7 +141,7 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 - **项目挪了位置，软链接会失效吗？** 不会。软链接用绝对路径指向 `000_oss`，项目放哪都行。反过来，`000_oss` 以及其中的分类和仓库目录不能手动移动或改名，换分类请用 `oss move`。
 - **软链接失效了怎么办？** 运行 `oss doctor` 找出来。仓库目录丢了就用 `oss restore` 重建；仓库已不再登记就用 `oss unlink` 删掉链接。
 - **`oss update` 拒绝更新？** 说明仓库里有本地改动。用 `git -C ~/xm26/000_oss/repos/<分类>/<仓库> status` 查看，确认不需要后用 `git -C <同一路径> checkout -- .` 丢弃。
-- **需要修改参考代码？** 不要在这里改。把代码复制进项目，或者 fork 一份放在项目里。
+- **需要修改参考代码？** 不要在这里改。用 `oss copy <仓库>` 复制一份到项目里改，或者 fork 一份放在项目里。
 
 ## 索引
 
