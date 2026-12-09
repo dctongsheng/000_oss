@@ -6,12 +6,13 @@ import difflib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from datetime import date
 from pathlib import Path
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 OSS_HOME = Path(os.environ.get("OSS_HOME") or Path(__file__).resolve().parent.parent).expanduser().resolve()
 SCAN_ROOT = Path(os.environ.get("OSS_SCAN_ROOT") or OSS_HOME.parent).expanduser().resolve()
@@ -19,6 +20,7 @@ REPOS_DIR = OSS_HOME / "repos"
 DB_PATH = OSS_HOME / "repos.json"
 README_PATH = OSS_HOME / "README.md"
 REFS = ".refs"
+VENDOR = "vendor"
 AUTO_COMMIT = True
 PENDING_COMMIT = None
 SKIP_DIRS = {
@@ -258,6 +260,19 @@ oss unlink lg               # 删除软链接（写仓库名也行），.refs/ �
 - 在项目任意子目录执行都行：软链接总是建在项目的 git 根目录，不是 git 仓库时建在当前目录。
 - 第一次链接时会自动在项目 `.gitignore` 中加入 `.refs/`。
 
+需要修改参考代码时用 `oss copy`，导出一份不带 `.git` 的独立副本，副本归项目自己管、进项目 git：
+
+```bash
+oss copy linger             # 导出到 <项目 git 根目录>/vendor/linger
+oss copy linger --as lg     # 导出到 <项目根>/vendor/lg
+oss copy linger .           # 已存在的目录或以 / 结尾：放到其中，得到 ./linger
+oss copy linger lib/mylinger    # 不存在的路径：就是副本目录本身，父目录自动创建
+```
+
+- 内容是仓库 HEAD 的已跟踪文件（`git archive`），不含 `.git` 和未跟踪文件；`blob:none` 克隆首次导出可能需要联网下载文件内容。
+- 目标已存在时拒绝，不会覆盖。
+- link 只读、所有项目共享一份；copy 是项目私有副本，可以随意改，但不会随 `oss update` 更新。
+
 `.refs/` 被 git 忽略，`rg` 默认会跳过它，搜索参考代码时要显式指定路径：
 
 ```bash
@@ -309,7 +324,7 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 - **项目挪了位置，软链接会失效吗？** 不会。软链接用绝对路径指向 `000_oss`，项目放哪都行。反过来，`000_oss` 以及其中的分类和仓库目录不能手动移动或改名，换分类请用 `oss move`。
 - **软链接失效了怎么办？** 运行 `oss doctor` 找出来。仓库目录丢了就用 `oss restore` 重建；仓库已不再登记就用 `oss unlink` 删掉链接。
 - **`oss update` 拒绝更新？** 说明仓库里有本地改动。用 `git -C ~/xm26/000_oss/repos/<分类>/<仓库> status` 查看，确认不需要后用 `git -C <同一路径> checkout -- .` 丢弃。
-- **需要修改参考代码？** 不要在这里改。把代码复制进项目，或者 fork 一份放在项目里。
+- **需要修改参考代码？** 不要在这里改。用 `oss copy <仓库>` 复制一份到项目里改，或者 fork 一份放在项目里。
 """
 
 
@@ -428,6 +443,49 @@ def cmd_unlink(a):
     if not any(refs.iterdir()):
         refs.rmdir()
         print(f"已删除空目录 {refs}")
+
+
+def cmd_copy(a):
+    db = load()
+    r = find_repo(db, a.repo)
+    src = repo_path(r)
+    if not src.is_dir():
+        die(f"{src} 不存在，先运行 oss restore")
+    name = a.alias or r["name"]
+    if a.dest:
+        d = Path(a.dest).expanduser().resolve()
+        if d.is_dir() or a.dest.endswith(os.sep):
+            dest = d / name
+        elif d.exists():
+            die(f"{d} 已存在且不是目录")
+        elif a.alias:
+            die("指定了完整目标路径时不能再用 --as")
+        else:
+            dest = d
+    else:
+        root, _ = project_root()
+        dest = root / VENDOR / name
+    if dest == OSS_HOME or OSS_HOME in dest.parents:
+        die("不能复制到 000_oss 内部")
+    if dest.exists() or dest.is_symlink():
+        die(f"{dest} 已存在")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(f".{dest.name}.tmp")
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    tmp.mkdir()
+    try:
+        archive = subprocess.Popen(["git", "-C", str(src), "archive", "--format=tar", "HEAD"], stdout=subprocess.PIPE)
+        untar = subprocess.run(["tar", "-x", "-C", str(tmp)], stdin=archive.stdout)
+        archive.stdout.close()
+        if archive.wait() != 0 or untar.returncode != 0:
+            die("导出失败")
+        os.replace(tmp, dest)
+    finally:
+        if tmp.exists():
+            shutil.rmtree(tmp)
+    commit = git(src, "rev-parse", "--short", "HEAD")
+    print(f"已复制 {r['category']}/{r['name']} @ {commit} -> {dest}")
 
 
 def cmd_update(a):
@@ -662,6 +720,12 @@ def build_parser():
     s = sub.add_parser("unlink", help="删除当前项目 .refs/ 下的软链接")
     s.add_argument("name", help="软链接名或仓库名")
     s.set_defaults(func=cmd_unlink)
+
+    s = sub.add_parser("copy", help="把仓库当前文件复制到 dest，默认是项目的 vendor/<名>（不带 .git，可修改）")
+    s.add_argument("repo")
+    s.add_argument("dest", nargs="?", help="已存在的目录或以 / 结尾时放到其中的 <名>，否则就是最终目录")
+    s.add_argument("--as", dest="alias", help="副本目录名，默认用仓库名")
+    s.set_defaults(func=cmd_copy)
 
     s = sub.add_parser("update", parents=[nc], help="git pull --ff-only 并回写同步信息")
     s.add_argument("repo", nargs="?")

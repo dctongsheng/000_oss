@@ -26,6 +26,8 @@
 - `.refs/` 被 git 忽略，ripgrep 默认搜不到，需显式指定路径：`rg xxx .refs/<名>` 搜单个仓库，`rg -L xxx .refs` 搜全部（`-L` 跟随软链接）。
 - 查看引用：当前项目用 `ls -la .refs`；全局用 `oss usage [仓库]`（扫描 `~/xm26`，约 5～10 秒）。
 
+需要修改代码时用 `oss copy <仓库名> [目标路径] [--as 短名]`：导出 HEAD 的已跟踪文件（不带 `.git`），默认放在项目根目录的 `vendor/<名>`；目标是已存在的目录或以 `/` 结尾时放到其中的 `<名>`，否则目标本身就是副本目录。副本不进 `.refs`，归项目自己的 git 管，不会随 `oss update` 更新。
+
 ## 删除仓库
 
 没有 `remove` 命令，避免误删。按顺序：`oss usage <仓库>` 确认无引用 → 删除仓库目录 → 删除 `repos.json` 中的条目 → `oss index` → `oss doctor`。
@@ -38,6 +40,7 @@
 | `oss list [分类] [--tag 标签]`（别名 `oss ls`） | 列出已登记的仓库，标出磁盘上缺失的 |
 | `oss cats` / `oss addcat <分类> ["说明"]` | 列出分类 / 新增分类（排在 `_inbox` 前，自动建目录） |
 | `oss link <仓库> [--as 短名]` / `oss unlink <名>` | 在当前项目创建 / 删除软链接 |
+| `oss copy <仓库> [目标路径] [--as 短名]` | 复制一份不带 `.git` 的可修改副本，默认到项目的 `vendor/<名>` |
 | `oss update <仓库>` / `oss update --all` | `git pull --ff-only`，回写 commit 与日期；有本地改动时拒绝 |
 | `oss move <仓库> <新分类>` | 换分类，并修复 `~/xm26` 下所有指向它的软链接 |
 | `oss usage [仓库]` | 扫描 `~/xm26`，列出引用关系 |
