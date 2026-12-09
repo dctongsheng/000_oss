@@ -22,6 +22,16 @@
       "synced_at": "2026-12-04"
     },
     {
+      "name": "splash",
+      "url": "https://github.com/incoai/splash.git",
+      "category": "infra",
+      "tags": [],
+      "description": "",
+      "clone": "blob:none",
+      "synced_commit": "9075511",
+      "synced_at": "2026-12-09"
+    },
+    {
       "name": "unsloth",
       "url": "https://github.com/unslothai/unsloth.git",
       "category": "infra",
