@@ -132,7 +132,7 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 
 ## 索引
 
-共 4 个仓库。
+共 5 个仓库。
 
 | 分类 | 数量 | 说明 |
 |---|---|---|
@@ -143,7 +143,7 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 | [multi_agent](#multi_agent) | 0 | 多 Agent 编排与调度 |
 | [agent_ui](#agent_ui) | 0 | Agent 的桌面端、Web 端与会话可视化工具 |
 | [skills](#skills) | 1 | Agent skills 能力包 |
-| [infra](#infra) | 0 |  |
+| [infra](#infra) | 1 |  |
 | [_inbox](#_inbox) | 0 | 刚克隆、还没想好放哪的仓库，定期清理 |
 
 ### personal_agent
@@ -200,7 +200,9 @@ Agent skills 能力包
 
 
 
-_暂无_
+| 仓库 | 简介 | 标签 | 同步 |
+|---|---|---|---|
+| [unsloth](https://github.com/unslothai/unsloth) |  |  | 2026-12-08 `ab8e7b709` |
 
 ### _inbox
 
