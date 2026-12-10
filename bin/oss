@@ -133,9 +133,20 @@ def parse_tags(s):
 
 
 def clone(url, dest, mode):
+    """先克隆到临时目录，成功后再改名，失败时不在 dest 留下半成品。"""
     dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(f".{dest.name}.tmp")
+    if tmp.exists():
+        shutil.rmtree(tmp)
     depth = ["--depth", "1"] if mode == "shallow" else ["--filter=blob:none"]
-    return subprocess.run(["git", "clone", *depth, url, str(dest)]).returncode == 0
+    try:
+        if subprocess.run(["git", "clone", *depth, url, str(tmp)]).returncode != 0:
+            return False
+        os.replace(tmp, dest)
+        return True
+    finally:
+        if tmp.exists():
+            shutil.rmtree(tmp)
 
 
 def project_root():
