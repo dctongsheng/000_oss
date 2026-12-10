@@ -23,6 +23,16 @@
       "synced_at": "2026-12-04"
     },
     {
+      "name": "ScreenContext",
+      "url": "https://github.com/StartLuxLabs/ScreenContext.git",
+      "category": "base",
+      "tags": [],
+      "description": "",
+      "clone": "blob:none",
+      "synced_commit": "e3f72f1",
+      "synced_at": "2026-12-10"
+    },
+    {
       "name": "magpie",
       "url": "https://github.com/yetone/magpie.git",
       "category": "infra",
