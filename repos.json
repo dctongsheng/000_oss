@@ -52,6 +52,16 @@
       "synced_at": "2026-12-07"
     },
     {
+      "name": "LobsterAI",
+      "url": "https://github.com/netease-youdao/LobsterAI.git",
+      "category": "multi_agent",
+      "tags": [],
+      "description": "",
+      "clone": "blob:none",
+      "synced_commit": "329ab0dd",
+      "synced_at": "2026-12-09"
+    },
+    {
       "name": "linger",
       "url": "https://github.com/simplexai-labs/linger.git",
       "category": "personal_agent",
