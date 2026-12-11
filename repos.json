@@ -23,6 +23,16 @@
       "synced_at": "2026-12-04"
     },
     {
+      "name": "ZCode",
+      "url": "https://github.com/zai-org/ZCode.git",
+      "category": "agent_core",
+      "tags": [],
+      "description": "",
+      "clone": "blob:none",
+      "synced_commit": "82a618d4",
+      "synced_at": "2026-12-10"
+    },
+    {
       "name": "ScreenContext",
       "url": "https://github.com/StartLuxLabs/ScreenContext.git",
       "category": "base",
