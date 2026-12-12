@@ -145,7 +145,7 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 
 ## 索引
 
-共 14 个仓库。
+共 15 个仓库。
 
 | 分类 | 数量 | 说明 |
 |---|---|---|
@@ -157,7 +157,7 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 | [agent_ui](#agent_ui) | 0 | Agent 的桌面端、Web 端与会话可视化工具 |
 | [skills](#skills) | 1 | Agent skills 能力包 |
 | [infra](#infra) | 3 | 推理引擎、服务框架 |
-| [base](#base) | 2 |  |
+| [base](#base) | 3 |  |
 | [_inbox](#_inbox) | 0 | 刚克隆、还没想好放哪的仓库，定期清理 |
 
 ### personal_agent
@@ -233,6 +233,7 @@ Agent skills 能力包
 | 仓库 | 简介 | 标签 | 同步 |
 |---|---|---|---|
 | [ScreenContext](https://github.com/StartLuxLabs/ScreenContext) |  |  | 2026-12-10 `e3f72f1` |
+| [screenpipe](https://github.com/screenpipe/screenpipe) |  |  | 2026-12-12 `001ff61f9` |
 | [sentient-os](https://github.com/Sentient-OS-Labs/sentient-os) |  |  | 2026-12-10 `8d1dfb6` |
 
 ### _inbox

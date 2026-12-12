@@ -43,6 +43,16 @@
       "synced_at": "2026-12-10"
     },
     {
+      "name": "screenpipe",
+      "url": "https://github.com/screenpipe/screenpipe",
+      "category": "base",
+      "tags": [],
+      "description": "",
+      "clone": "blob:none",
+      "synced_commit": "001ff61f9",
+      "synced_at": "2026-12-12"
+    },
+    {
       "name": "sentient-os",
       "url": "https://github.com/Sentient-OS-Labs/sentient-os.git",
       "category": "base",
