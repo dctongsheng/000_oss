@@ -145,13 +145,13 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 
 ## 索引
 
-共 13 个仓库。
+共 14 个仓库。
 
 | 分类 | 数量 | 说明 |
 |---|---|---|
 | [personal_agent](#personal_agent) | 3 | 有身份、记忆、陪伴属性的个人 Agent |
 | [agent_core](#agent_core) | 2 | Agent 框架、运行时、SDK、编码 Agent |
-| [memory](#memory) | 1 | 记忆系统、RAG、上下文管理 |
+| [memory](#memory) | 2 | 记忆系统、RAG、上下文管理 |
 | [database](#database) | 0 | 数据库、向量库、存储 |
 | [multi_agent](#multi_agent) | 1 | 多 Agent 编排与调度 |
 | [agent_ui](#agent_ui) | 0 | Agent 的桌面端、Web 端与会话可视化工具 |
@@ -185,6 +185,7 @@ Agent 框架、运行时、SDK、编码 Agent
 
 | 仓库 | 简介 | 标签 | 同步 |
 |---|---|---|---|
+| [memora](https://github.com/StartLuxLabs/memora) |  |  | 2026-12-11 `4494f19` |
 | [mirabase](https://github.com/mirabase/mirabase) |  |  | 2026-12-07 `6d17bc8` |
 
 ### database

@@ -83,6 +83,16 @@
       "synced_at": "2026-12-08"
     },
     {
+      "name": "memora",
+      "url": "https://github.com/StartLuxLabs/memora.git",
+      "category": "memory",
+      "tags": [],
+      "description": "",
+      "clone": "blob:none",
+      "synced_commit": "4494f19",
+      "synced_at": "2026-12-11"
+    },
+    {
       "name": "mirabase",
       "url": "https://github.com/mirabase/mirabase",
       "category": "memory",
