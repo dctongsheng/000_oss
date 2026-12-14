@@ -145,11 +145,11 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 
 ## 索引
 
-共 16 个仓库。
+共 17 个仓库。
 
 | 分类 | 数量 | 说明 |
 |---|---|---|
-| [personal_agent](#personal_agent) | 3 | 有身份、记忆、陪伴属性的个人 Agent |
+| [personal_agent](#personal_agent) | 4 | 有身份、记忆、陪伴属性的个人 Agent |
 | [agent_core](#agent_core) | 2 | Agent 框架、运行时、SDK、编码 Agent |
 | [memory](#memory) | 2 | 记忆系统、RAG、上下文管理 |
 | [database](#database) | 0 | 数据库、向量库、存储 |
@@ -167,6 +167,7 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 | 仓库 | 简介 | 标签 | 同步 |
 |---|---|---|---|
 | [linger](https://github.com/simplexai-labs/linger) |  |  | 2026-12-04 `37f89f67` |
+| [Mika](https://github.com/wangzan101/Mika) |  |  | 2026-12-14 `8b36b3ff` |
 | [OpenBot](https://github.com/CopilotKit/OpenBot) |  |  | 2026-12-09 `04336e1d` |
 | [OpenMausBot](https://github.com/milind-soni/OpenMausBot) |  |  | 2026-12-09 `1f5584fa3` |
 
