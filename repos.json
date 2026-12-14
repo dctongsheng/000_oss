@@ -113,6 +113,16 @@
       "synced_at": "2026-12-07"
     },
     {
+      "name": "LangBot",
+      "url": "https://github.com/langbot-app/LangBot.git",
+      "category": "multi_agent",
+      "tags": [],
+      "description": "",
+      "clone": "blob:none",
+      "synced_commit": "7d30117e0",
+      "synced_at": "2026-12-14"
+    },
+    {
       "name": "LobsterAI",
       "url": "https://github.com/netease-youdao/LobsterAI.git",
       "category": "multi_agent",

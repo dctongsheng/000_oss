@@ -145,7 +145,7 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 
 ## 索引
 
-共 15 个仓库。
+共 16 个仓库。
 
 | 分类 | 数量 | 说明 |
 |---|---|---|
@@ -153,7 +153,7 @@ oss index                   # 手动改过 repos.json 后重新生成本文件
 | [agent_core](#agent_core) | 2 | Agent 框架、运行时、SDK、编码 Agent |
 | [memory](#memory) | 2 | 记忆系统、RAG、上下文管理 |
 | [database](#database) | 0 | 数据库、向量库、存储 |
-| [multi_agent](#multi_agent) | 1 | 多 Agent 编排与调度 |
+| [multi_agent](#multi_agent) | 2 | 多 Agent 编排与调度 |
 | [agent_ui](#agent_ui) | 0 | Agent 的桌面端、Web 端与会话可视化工具 |
 | [skills](#skills) | 1 | Agent skills 能力包 |
 | [infra](#infra) | 3 | 推理引擎、服务框架 |
@@ -200,6 +200,7 @@ _暂无_
 
 | 仓库 | 简介 | 标签 | 同步 |
 |---|---|---|---|
+| [LangBot](https://github.com/langbot-app/LangBot) |  |  | 2026-12-14 `7d30117e0` |
 | [LobsterAI](https://github.com/netease-youdao/LobsterAI) |  |  | 2026-12-09 `329ab0dd` |
 
 ### agent_ui
