@@ -123,6 +123,20 @@
       "synced_at": "2026-12-07"
     },
     {
+      "name": "personal-model",
+      "url": "https://github.com/Intuition-Lab/personal-model.git",
+      "category": "memory",
+      "tags": [
+        "persom",
+        "persome",
+        "mcp"
+      ],
+      "description": "Persome 开源个人记忆引擎，提供个人记忆模型与 MCP 接口",
+      "clone": "blob:none",
+      "synced_commit": "b7a28ff",
+      "synced_at": "2026-12-16"
+    },
+    {
       "name": "LangBot",
       "url": "https://github.com/langbot-app/LangBot.git",
       "category": "multi_agent",
