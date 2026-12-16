@@ -12,7 +12,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 OSS_HOME = Path(os.environ.get("OSS_HOME") or Path(__file__).resolve().parent.parent).expanduser().resolve()
 SCAN_ROOT = Path(os.environ.get("OSS_SCAN_ROOT") or OSS_HOME.parent).expanduser().resolve()
@@ -21,6 +21,9 @@ DB_PATH = OSS_HOME / "repos.json"
 README_PATH = OSS_HOME / "README.md"
 REFS = ".refs"
 VENDOR = "vendor"
+SKILL_NAME = "oss"
+SKILL_SRC = OSS_HOME / "skill" / SKILL_NAME
+SKILL_TARGETS = [Path.home() / d / "skills" for d in (".agents", ".claude", ".cursor", ".codex", ".gemini")]
 AUTO_COMMIT = True
 PENDING_COMMIT = None
 SKIP_DIRS = {
@@ -206,6 +209,7 @@ README_GUIDE = """\
 ├── README.md                   # 由 oss 自动生成（本文件）
 ├── AGENTS.md                   # 约定，写给 Agent 看
 ├── bin/oss                     # 管理脚本
+├── skill/oss/SKILL.md          # 给其他 AI 用的 Agent Skill，oss skill install 软链接到各 AI 的 skills 目录
 ├── repos/<分类>/<仓库名>/       # 克隆下来的仓库，只读，不进 git
 └── study/<仓库名>/              # 分析和学习笔记，可自由编辑，不进 git
 
@@ -226,6 +230,7 @@ git clone <000_oss 仓库地址> ~/xm26/000_oss       # 路径固定，软链接
 ln -s ~/xm26/000_oss/bin/oss ~/.local/bin/oss     # ~/.local/bin 需在 PATH 中
 mkdir -p ~/.config/git && echo '.refs/' >> ~/.config/git/ignore
 oss restore                                       # 按 repos.json 克隆全部仓库，并建好分类目录
+oss skill install                                 # 让各个 AI 都能用上 oss（见下文“给其他 AI 使用”）
 oss --version
 ```
 
@@ -325,6 +330,19 @@ oss doctor                  # 检查失效链接、本地改动、非默认分�
 oss restore                 # 按 repos.json 克隆所有缺失的仓库
 oss index                   # 手动改过 repos.json 后重新生成本文件
 ```
+
+### 给其他 AI 使用
+
+`skill/oss/SKILL.md` 是通用格式的 Agent Skill，告诉 AI 什么时候用 oss、怎么 link / copy / 搜索、哪些操作禁止。用软链接装进各个 AI 的 skills 目录，任何项目里的 AI 都能按需加载：
+
+```bash
+oss skill install           # 装到 ~/.agents、~/.claude、~/.cursor、~/.codex、~/.gemini 下的 skills/oss（只装已存在的 AI）
+oss skill install --to DIR  # 装到其他 AI 的 skills 目录，可重复 --to
+oss skill status            # 查看各目录的安装情况（不带参数时也是 status）
+oss skill uninstall         # 只删除指向本仓库的 oss 软链接
+```
+
+已有同名文件或指向别处的 `oss` 时拒绝覆盖。改 `SKILL.md` 后无需重装，软链接直接生效。
 
 - **补简介和标签：** 编辑 `repos.json` 中对应条目的 `description`、`tags`，然后运行 `oss index`。
 - **分类：** `oss cats` 列出分类及各自的仓库数；`oss addcat skills "Agent Skills 与能力包"` 新增分类（小写 snake_case，排在 `_inbox` 之前，自动建目录）。攒到约 3 个仓库再开新分类。
@@ -676,6 +694,12 @@ def cmd_doctor(a):
     for link, t in scan_links():
         if not os.path.exists(t):
             issues.append(f"失效软链接：{link} -> {t}")
+    for d in SKILL_TARGETS:
+        link = d / SKILL_NAME
+        if link.is_symlink() and not link.exists():
+            issues.append(f"失效的 skill 软链接：{link} -> {os.readlink(link)}")
+        elif skill_state(d)[0] == "other":
+            issues.append(f"skill 软链接指向别处：{link} -> {os.readlink(link)}")
     if not issues:
         print("✓ 一切正常")
         return 0
@@ -705,6 +729,49 @@ def cmd_restore(a):
         save(db, f"重建 {cloned} 个仓库")
     print(f"重建 {cloned} 个仓库" + (f"，失败 {failed} 个" if failed else ""))
     return 1 if failed else 0
+
+
+def skill_state(d, explicit=False):
+    """返回 (状态, 说明)：ok / other / conflict / missing / absent（没装这个 AI）。"""
+    link = d / SKILL_NAME
+    if link.is_symlink():
+        if os.path.realpath(link) == str(SKILL_SRC):
+            return "ok", "已安装"
+        return "other", f"冲突：已有软链接指向 {os.readlink(link)}"
+    if link.exists():
+        return "conflict", "冲突：已有同名文件或目录"
+    if not explicit and not d.parent.is_dir():
+        return "absent", f"跳过：没有 {d.parent}"
+    return "missing", "未安装"
+
+
+def cmd_skill(a):
+    explicit = bool(a.to)
+    targets = [Path(t).expanduser().absolute() for t in a.to] if explicit else SKILL_TARGETS
+    if a.action == "status":
+        for d in targets:
+            print(f"{d / SKILL_NAME}：{skill_state(d, explicit)[1]}")
+        return 0
+    if a.action == "install" and not (SKILL_SRC / "SKILL.md").is_file():
+        die(f"找不到 {SKILL_SRC / 'SKILL.md'}")
+    errors = 0
+    for d in targets:
+        link = d / SKILL_NAME
+        state, msg = skill_state(d, explicit)
+        if a.action == "install":
+            if state == "missing":
+                d.mkdir(parents=True, exist_ok=True)
+                os.symlink(SKILL_SRC, link)
+                print(f"{link} -> {SKILL_SRC}")
+            elif state in ("other", "conflict"):
+                print(f"✗ {link}：{msg}", file=sys.stderr)
+                errors += 1
+            else:
+                print(f"{link}：{msg}")
+        elif state == "ok":
+            link.unlink()
+            print(f"已删除 {link}")
+    return 1 if errors else 0
 
 
 def build_parser():
@@ -773,6 +840,12 @@ def build_parser():
 
     s = sub.add_parser("restore", parents=[nc], help="按 repos.json 克隆所有缺失的仓库")
     s.set_defaults(func=cmd_restore)
+
+    s = sub.add_parser("skill", help="把 oss 的 Agent Skill 软链接进各 AI 的 skills 目录")
+    s.add_argument("action", nargs="?", default="status", choices=["install", "status", "uninstall"])
+    s.add_argument("--to", action="append", metavar="DIR",
+                   help="只处理指定的 skills 目录，可重复；默认处理 " + "、".join(f"~/{d.parent.name}/skills" for d in SKILL_TARGETS))
+    s.set_defaults(func=cmd_skill)
     return p
 
 

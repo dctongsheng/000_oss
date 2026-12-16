@@ -10,7 +10,8 @@
 
 ## 结构
 
-- 顶层只放元数据和工具：`repos.json`、`README.md`、`AGENTS.md`、`bin/`，以及 `repos/`、`study/` 两个目录。
+- 顶层只放元数据和工具：`repos.json`、`README.md`、`AGENTS.md`、`bin/`、`skill/`，以及 `repos/`、`study/` 两个目录。
+- `skill/oss/SKILL.md`：给其他 AI 用的 Agent Skill（通用格式），由 `oss skill install` 软链接进各 AI 的 skills 目录。改命令或约定时同步更新它。
 - `repos/<分类>/<仓库名>`：克隆下来的仓库。每个仓库只属于一个主分类，其他归属写进 `tags`。
 - `study/<仓库名>/`：分析和学习开源项目的笔记，可自由编辑，被 git 忽略。笔记写在这里，不要写进 `repos/` 下的仓库目录。
 - 仓库名用 GitHub 原名；撞名时为 `仓库名__作者`（`oss add` 自动处理）。
@@ -47,14 +48,15 @@
 | `oss index` | 重新生成 `README.md` |
 | `oss doctor` | 检查失效链接、本地改动、非默认分支、索引与磁盘不一致 |
 | `oss restore` | 按 `repos.json` 克隆所有缺失的仓库 |
+| `oss skill [install\|status\|uninstall] [--to DIR]` | 把 `skill/oss` 软链接进 `~/.agents`、`~/.claude`、`~/.cursor`、`~/.codex`、`~/.gemini` 的 skills 目录（只装已存在的 AI），或 `--to` 指定目录 |
 
 脚本位于 `bin/oss`（仅依赖 Python 标准库），通过 `~/.local/bin/oss` 软链接全局可用。
 
 ## Git
 
-外层仓库只跟踪 `.gitignore`、`AGENTS.md`、`README.md`、`repos.json`、`bin/`，整个 `repos/` 和 `study/` 被忽略。
+外层仓库只跟踪 `.gitignore`、`AGENTS.md`、`README.md`、`repos.json`、`bin/`、`skill/`，整个 `repos/` 和 `study/` 被忽略。
 
-`oss add`、`update`、`move`、`restore`、`index` 执行后会自动提交 `repos.json` 和 `README.md`（`git commit -- <这两个文件>`，不影响其他已暂存或未暂存的改动），加 `--no-commit` 跳过。改 `bin/oss`、`AGENTS.md` 仍需手动提交。
+`oss add`、`update`、`move`、`restore`、`index` 执行后会自动提交 `repos.json` 和 `README.md`（`git commit -- <这两个文件>`，不影响其他已暂存或未暂存的改动），加 `--no-commit` 跳过。改 `bin/oss`、`AGENTS.md`、`skill/` 仍需手动提交。
 
 换机器时：
 
@@ -63,4 +65,5 @@ git clone <本仓库> ~/xm26/000_oss
 ln -s ~/xm26/000_oss/bin/oss ~/.local/bin/oss
 echo '.refs/' >> ~/.config/git/ignore
 oss restore
+oss skill install
 ```
