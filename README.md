@@ -12,6 +12,7 @@
 ├── README.md                   # 由 oss 自动生成（本文件）
 ├── AGENTS.md                   # 约定，写给 Agent 看
 ├── bin/oss                     # 管理脚本
+├── skill/oss/SKILL.md          # 给其他 AI 用的 Agent Skill，oss skill install 软链接到各 AI 的 skills 目录
 ├── repos/<分类>/<仓库名>/       # 克隆下来的仓库，只读，不进 git
 └── study/<仓库名>/              # 分析和学习笔记，可自由编辑，不进 git
 
@@ -32,6 +33,7 @@ git clone <000_oss 仓库地址> ~/xm26/000_oss       # 路径固定，软链接
 ln -s ~/xm26/000_oss/bin/oss ~/.local/bin/oss     # ~/.local/bin 需在 PATH 中
 mkdir -p ~/.config/git && echo '.refs/' >> ~/.config/git/ignore
 oss restore                                       # 按 repos.json 克隆全部仓库，并建好分类目录
+oss skill install                                 # 让各个 AI 都能用上 oss（见下文“给其他 AI 使用”）
 oss --version
 ```
 
@@ -131,6 +133,19 @@ oss doctor                  # 检查失效链接、本地改动、非默认分�
 oss restore                 # 按 repos.json 克隆所有缺失的仓库
 oss index                   # 手动改过 repos.json 后重新生成本文件
 ```
+
+### 给其他 AI 使用
+
+`skill/oss/SKILL.md` 是通用格式的 Agent Skill，告诉 AI 什么时候用 oss、怎么 link / copy / 搜索、哪些操作禁止。用软链接装进各个 AI 的 skills 目录，任何项目里的 AI 都能按需加载：
+
+```bash
+oss skill install           # 装到 ~/.agents、~/.claude、~/.cursor、~/.codex、~/.gemini 下的 skills/oss（只装已存在的 AI）
+oss skill install --to DIR  # 装到其他 AI 的 skills 目录，可重复 --to
+oss skill status            # 查看各目录的安装情况（不带参数时也是 status）
+oss skill uninstall         # 只删除指向本仓库的 oss 软链接
+```
+
+已有同名文件或指向别处的 `oss` 时拒绝覆盖。改 `SKILL.md` 后无需重装，软链接直接生效。
 
 - **补简介和标签：** 编辑 `repos.json` 中对应条目的 `description`、`tags`，然后运行 `oss index`。
 - **分类：** `oss cats` 列出分类及各自的仓库数；`oss addcat skills "Agent Skills 与能力包"` 新增分类（小写 snake_case，排在 `_inbox` 之前，自动建目录）。攒到约 3 个仓库再开新分类。
