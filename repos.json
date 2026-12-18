@@ -19,8 +19,8 @@
       "tags": [],
       "description": "",
       "clone": "blob:none",
-      "synced_commit": "841f76d3c5",
-      "synced_at": "2026-12-04"
+      "synced_commit": "9e7a095561",
+      "synced_at": "2026-12-18"
     },
     {
       "name": "ZCode",
@@ -30,7 +30,7 @@
       "description": "",
       "clone": "blob:none",
       "synced_commit": "82a618d4",
-      "synced_at": "2026-12-10"
+      "synced_at": "2026-12-18"
     },
     {
       "name": "Dayflow",
@@ -40,7 +40,7 @@
       "description": "",
       "clone": "blob:none",
       "synced_commit": "343fe6b",
-      "synced_at": "2026-12-15"
+      "synced_at": "2026-12-18"
     },
     {
       "name": "ScreenContext",
@@ -49,8 +49,8 @@
       "tags": [],
       "description": "",
       "clone": "blob:none",
-      "synced_commit": "e3f72f1",
-      "synced_at": "2026-12-10"
+      "synced_commit": "29b85d0",
+      "synced_at": "2026-12-18"
     },
     {
       "name": "screenpipe",
@@ -59,8 +59,8 @@
       "tags": [],
       "description": "",
       "clone": "blob:none",
-      "synced_commit": "001ff61f9",
-      "synced_at": "2026-12-12"
+      "synced_commit": "f0dc3ce72",
+      "synced_at": "2026-12-18"
     },
     {
       "name": "sentient-os",
@@ -70,7 +70,7 @@
       "description": "",
       "clone": "blob:none",
       "synced_commit": "8d1dfb6",
-      "synced_at": "2026-12-10"
+      "synced_at": "2026-12-18"
     },
     {
       "name": "magpie",
@@ -79,8 +79,8 @@
       "tags": [],
       "description": "",
       "clone": "blob:none",
-      "synced_commit": "289940058",
-      "synced_at": "2026-12-10"
+      "synced_commit": "2cf5f35ef",
+      "synced_at": "2026-12-18"
     },
     {
       "name": "splash",
@@ -89,8 +89,8 @@
       "tags": [],
       "description": "",
       "clone": "blob:none",
-      "synced_commit": "9075511",
-      "synced_at": "2026-12-09"
+      "synced_commit": "dc47951",
+      "synced_at": "2026-12-18"
     },
     {
       "name": "unsloth",
@@ -99,8 +99,8 @@
       "tags": [],
       "description": "",
       "clone": "blob:none",
-      "synced_commit": "ab8e7b709",
-      "synced_at": "2026-12-08"
+      "synced_commit": "12966a5d9",
+      "synced_at": "2026-12-18"
     },
     {
       "name": "memora",
@@ -110,7 +110,7 @@
       "description": "",
       "clone": "blob:none",
       "synced_commit": "4494f19",
-      "synced_at": "2026-12-11"
+      "synced_at": "2026-12-18"
     },
     {
       "name": "mirabase",
@@ -134,7 +134,7 @@
       "description": "Persome 开源个人记忆引擎，提供个人记忆模型与 MCP 接口",
       "clone": "blob:none",
       "synced_commit": "b7a28ff",
-      "synced_at": "2026-12-16"
+      "synced_at": "2026-12-18"
     },
     {
       "name": "LangBot",
@@ -143,8 +143,8 @@
       "tags": [],
       "description": "",
       "clone": "blob:none",
-      "synced_commit": "7d30117e0",
-      "synced_at": "2026-12-14"
+      "synced_commit": "6baa0c175",
+      "synced_at": "2026-12-18"
     },
     {
       "name": "LobsterAI",
@@ -153,8 +153,8 @@
       "tags": [],
       "description": "",
       "clone": "blob:none",
-      "synced_commit": "329ab0dd",
-      "synced_at": "2026-12-09"
+      "synced_commit": "dca7079b",
+      "synced_at": "2026-12-18"
     },
     {
       "name": "linger",
@@ -163,8 +163,8 @@
       "tags": [],
       "description": "",
       "clone": "blob:none",
-      "synced_commit": "37f89f67",
-      "synced_at": "2026-12-04"
+      "synced_commit": "0db13c7f",
+      "synced_at": "2026-12-18"
     },
     {
       "name": "Mika",
@@ -173,8 +173,8 @@
       "tags": [],
       "description": "",
       "clone": "blob:none",
-      "synced_commit": "8b36b3ff",
-      "synced_at": "2026-12-14"
+      "synced_commit": "48467477a",
+      "synced_at": "2026-12-18"
     },
     {
       "name": "OpenBot",
@@ -183,8 +183,8 @@
       "tags": [],
       "description": "",
       "clone": "blob:none",
-      "synced_commit": "04336e1d",
-      "synced_at": "2026-12-09"
+      "synced_commit": "e0fd8e725",
+      "synced_at": "2026-12-18"
     },
     {
       "name": "OpenMausBot",
@@ -193,8 +193,8 @@
       "tags": [],
       "description": "",
       "clone": "blob:none",
-      "synced_commit": "1f5584fa3",
-      "synced_at": "2026-12-09"
+      "synced_commit": "bb2e2eed4",
+      "synced_at": "2026-12-18"
     },
     {
       "name": "mattpocock-skills",
@@ -203,8 +203,8 @@
       "tags": [],
       "description": "",
       "clone": "blob:none",
-      "synced_commit": "e4d08bb",
-      "synced_at": "2026-12-04"
+      "synced_commit": "61703f8",
+      "synced_at": "2026-12-18"
     }
   ]
 }

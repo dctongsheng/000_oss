@@ -181,10 +181,10 @@ oss skill uninstall         # 只删除指向本仓库的 oss 软链接
 
 | 仓库 | 简介 | 标签 | 同步 |
 |---|---|---|---|
-| [linger](https://github.com/simplexai-labs/linger) |  |  | 2026-12-04 `37f89f67` |
-| [Mika](https://github.com/wangzan101/Mika) |  |  | 2026-12-14 `8b36b3ff` |
-| [OpenBot](https://github.com/CopilotKit/OpenBot) |  |  | 2026-12-09 `04336e1d` |
-| [OpenMausBot](https://github.com/milind-soni/OpenMausBot) |  |  | 2026-12-09 `1f5584fa3` |
+| [linger](https://github.com/simplexai-labs/linger) |  |  | 2026-12-18 `0db13c7f` |
+| [Mika](https://github.com/wangzan101/Mika) |  |  | 2026-12-18 `48467477a` |
+| [OpenBot](https://github.com/CopilotKit/OpenBot) |  |  | 2026-12-18 `e0fd8e725` |
+| [OpenMausBot](https://github.com/milind-soni/OpenMausBot) |  |  | 2026-12-18 `bb2e2eed4` |
 
 ### agent_core
 
@@ -192,8 +192,8 @@ Agent 框架、运行时、SDK、编码 Agent
 
 | 仓库 | 简介 | 标签 | 同步 |
 |---|---|---|---|
-| [deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) |  |  | 2026-12-04 `841f76d3c5` |
-| [ZCode](https://github.com/zai-org/ZCode) |  |  | 2026-12-10 `82a618d4` |
+| [deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) |  |  | 2026-12-18 `9e7a095561` |
+| [ZCode](https://github.com/zai-org/ZCode) |  |  | 2026-12-18 `82a618d4` |
 
 ### memory
 
@@ -201,9 +201,9 @@ Agent 框架、运行时、SDK、编码 Agent
 
 | 仓库 | 简介 | 标签 | 同步 |
 |---|---|---|---|
-| [memora](https://github.com/StartLuxLabs/memora) |  |  | 2026-12-11 `4494f19` |
+| [memora](https://github.com/StartLuxLabs/memora) |  |  | 2026-12-18 `4494f19` |
 | [mirabase](https://github.com/mirabase/mirabase) |  |  | 2026-12-07 `6d17bc8` |
-| [personal-model](https://github.com/Intuition-Lab/personal-model) | Persome 开源个人记忆引擎，提供个人记忆模型与 MCP 接口 | `persom` `persome` `mcp` | 2026-12-16 `b7a28ff` |
+| [personal-model](https://github.com/Intuition-Lab/personal-model) | Persome 开源个人记忆引擎，提供个人记忆模型与 MCP 接口 | `persom` `persome` `mcp` | 2026-12-18 `b7a28ff` |
 
 ### database
 
@@ -217,8 +217,8 @@ _暂无_
 
 | 仓库 | 简介 | 标签 | 同步 |
 |---|---|---|---|
-| [LangBot](https://github.com/langbot-app/LangBot) |  |  | 2026-12-14 `7d30117e0` |
-| [LobsterAI](https://github.com/netease-youdao/LobsterAI) |  |  | 2026-12-09 `329ab0dd` |
+| [LangBot](https://github.com/langbot-app/LangBot) |  |  | 2026-12-18 `6baa0c175` |
+| [LobsterAI](https://github.com/netease-youdao/LobsterAI) |  |  | 2026-12-18 `dca7079b` |
 
 ### agent_ui
 
@@ -232,7 +232,7 @@ Agent skills 能力包
 
 | 仓库 | 简介 | 标签 | 同步 |
 |---|---|---|---|
-| [mattpocock-skills](https://github.com/mattpocock/skills) |  |  | 2026-12-04 `e4d08bb` |
+| [mattpocock-skills](https://github.com/mattpocock/skills) |  |  | 2026-12-18 `61703f8` |
 
 ### infra
 
@@ -240,9 +240,9 @@ Agent skills 能力包
 
 | 仓库 | 简介 | 标签 | 同步 |
 |---|---|---|---|
-| [magpie](https://github.com/yetone/magpie) |  |  | 2026-12-10 `289940058` |
-| [splash](https://github.com/incoai/splash) |  |  | 2026-12-09 `9075511` |
-| [unsloth](https://github.com/unslothai/unsloth) |  |  | 2026-12-08 `ab8e7b709` |
+| [magpie](https://github.com/yetone/magpie) |  |  | 2026-12-18 `2cf5f35ef` |
+| [splash](https://github.com/incoai/splash) |  |  | 2026-12-18 `dc47951` |
+| [unsloth](https://github.com/unslothai/unsloth) |  |  | 2026-12-18 `12966a5d9` |
 
 ### base
 
@@ -250,10 +250,10 @@ Agent skills 能力包
 
 | 仓库 | 简介 | 标签 | 同步 |
 |---|---|---|---|
-| [Dayflow](https://github.com/JerryZLiu/Dayflow) |  |  | 2026-12-15 `343fe6b` |
-| [ScreenContext](https://github.com/StartLuxLabs/ScreenContext) |  |  | 2026-12-10 `e3f72f1` |
-| [screenpipe](https://github.com/screenpipe/screenpipe) |  |  | 2026-12-12 `001ff61f9` |
-| [sentient-os](https://github.com/Sentient-OS-Labs/sentient-os) |  |  | 2026-12-10 `8d1dfb6` |
+| [Dayflow](https://github.com/JerryZLiu/Dayflow) |  |  | 2026-12-18 `343fe6b` |
+| [ScreenContext](https://github.com/StartLuxLabs/ScreenContext) |  |  | 2026-12-18 `29b85d0` |
+| [screenpipe](https://github.com/screenpipe/screenpipe) |  |  | 2026-12-18 `f0dc3ce72` |
+| [sentient-os](https://github.com/Sentient-OS-Labs/sentient-os) |  |  | 2026-12-18 `8d1dfb6` |
 
 ### _inbox
 
